@@ -36,6 +36,8 @@ Dockerfile 的 `NPM_REGISTRY` 默认 `https://mirrors.huaweicloud.com/repository
 
 GitHub/Adoptium 构件不属于 apt/npm/pip 源。安装脚本支持 `DRAWDB_URL` / `DRAWDB_SHA256`、`STIRLING_URL` / `STIRLING_SHA256`、`STIRLING_JRE_URL` / `STIRLING_JRE_SHA256`、`STIRLING_IMAGEMAGICK_URL` / `STIRLING_IMAGEMAGICK_SHA256` 环境变量，以便使用保持相同字节内容的内部缓存。修改版本需要同时审查对应源码补丁和 checksum；不使用 `latest` 下载地址。
 
+Stirling 的完整官方许可证以原始字节保存在 `web/stirling/LICENSE.upstream`，旁边的 JSON 记录 `v2.14.3` 官方 GitHub API 来源、Git blob 和 SHA-256。构建先核对版本、长度及 SHA-256，再复制到 `/opt/stirling-pdf/LICENSE`，无需在构建末尾访问 `raw.githubusercontent.com`。升级 Stirling 时必须同步核验并更新这两个许可证文件；许可证内容未作改写。
+
 构建脚本的 `WEB_APPS_INSTALL=PASS` 表示源码构建、构件内容和依赖检查通过，不表示所有图形交互和 PDF 端点已验收。可在成品镜像中运行 `python3 /opt/free-desktop/web/smoke-stirling.py`，验证 PDF 合并及 DOCX 到 PDF 的实际产物。浏览器验证还应覆盖 Vue/React 按钮、drawDB 新建表及 SQL 编辑器。图像格式、OCR 语言、复杂 Office 排版等应按照具体任务再验收，不能由首页 HTTP 200 推断。
 
 2026-09-07 的本地预验证已完成 Vue、React、drawDB 三个项目的真实生产构建。drawDB 在独立 Chrome 会话中成功新建并自动保存一张 MySQL 表，Code 面板显示生成的 DBML；观察到的 18 条请求均为 loopback 或本地 blob，Monaco 主程序、worker、图标及字体均成功从本地加载。这个记录属于 macOS 浏览器加固定源码构建验证；Linux 成品镜像及 Stirling PDF 功能烟测结果应以最终构建证据为准。

@@ -163,9 +163,23 @@ PY
 /opt/stirling-pdf/venv/bin/python -c 'import uno, cv2, ocrmypdf, weasyprint, pdf2image, cryptography; print("Stirling Python dependencies import successfully")'
 /opt/stirling-pdf/venv/bin/python -m pip freeze > /opt/stirling-pdf/installed-python.txt
 printf '%s\n' "$STIRLING_VERSION" > /opt/stirling-pdf/VERSION
-curl --fail --location --silent --show-error --retry 4 \
-  "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/v${STIRLING_VERSION}/LICENSE" \
-  -o /opt/stirling-pdf/LICENSE
+# Verify the versioned upstream license before copying its original bytes. This
+# small source artifact avoids another network dependency at the end of a build.
+python3 - "$WEB_SOURCE_DIR/stirling" "$STIRLING_VERSION" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+source = Path(sys.argv[1])
+metadata = json.loads((source / 'LICENSE.upstream.json').read_text())
+content = (source / 'LICENSE.upstream').read_bytes()
+if (metadata['version'] != sys.argv[2]
+        or len(content) != metadata['size_bytes']
+        or hashlib.sha256(content).hexdigest() != metadata['sha256']):
+    raise SystemExit('Vendored Stirling license version or checksum does not match')
+Path('/opt/stirling-pdf/LICENSE').write_bytes(content)
+PY
 
 cp "$WEB_SOURCE_DIR/serve-static.py" "$WEB_INSTALL_DIR/serve-static.py"
 install -m 0755 "$(dirname "${BASH_SOURCE[0]}")/run-web-apps.sh" /usr/local/bin/free-desktop-web
