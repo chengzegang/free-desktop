@@ -107,7 +107,8 @@ serve() {
         trap - EXIT
         trap '' TERM INT
         kill -TERM -- "-$$" 2>/dev/null || true
-        for (( cleanup_attempt=0; cleanup_attempt<40; cleanup_attempt++ )); do
+        cleanup_deadline=$((SECONDS + 8))
+        while (( SECONDS < cleanup_deadline )); do
           if ! group_has_live_members "$$" "$$"; then return 0; fi
           sleep 0.2
         done
@@ -162,7 +163,7 @@ start_one() {
 }
 
 stop_one() {
-  local name="$1" pid born actual
+  local name="$1" pid born actual stop_deadline
   if [[ ! -r "$WEB_STATE_DIR/$name.pid" ]]; then
     echo "$name: stopped"
     return 0
@@ -181,13 +182,16 @@ stop_one() {
   # Linux retains the PGID identity until every member has exited.
   if group_has_live_members "$pid"; then
     kill -TERM -- "-$pid" 2>/dev/null || true
-    for (( stop_attempt=0; stop_attempt<50; stop_attempt++ )); do
+    # Use elapsed-time deadlines, including /proc probe overhead under emulation.
+    stop_deadline=$((SECONDS + 8))
+    while (( SECONDS < stop_deadline )); do
       if ! group_has_live_members "$pid"; then break; fi
       sleep 0.2
     done
     if group_has_live_members "$pid"; then
       kill -KILL -- "-$pid" 2>/dev/null || true
-      for (( stop_attempt=0; stop_attempt<25; stop_attempt++ )); do
+      stop_deadline=$((SECONDS + 3))
+      while (( SECONDS < stop_deadline )); do
         if ! group_has_live_members "$pid"; then break; fi
         sleep 0.2
       done

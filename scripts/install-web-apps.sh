@@ -32,11 +32,20 @@ done
 mkdir -p "$WEB_INSTALL_DIR" /opt/stirling-pdf /usr/local/bin /usr/share/applications
 task_tmp="$(mktemp -d /tmp/free-desktop-web-install.XXXXXX)"
 trap 'rm -rf "$task_tmp"' EXIT
+WEB_ASSET_CACHE_DIR="${WEB_ASSET_CACHE_DIR:-$task_tmp/download-cache}"
+mkdir -p "$WEB_ASSET_CACHE_DIR"
 
 download_checked() {
   local url="$1" checksum="$2" destination="$3"
-  curl --fail --location --silent --show-error --retry 4 --connect-timeout 30 --max-time 1800 "$url" -o "$destination"
-  printf '%s  %s\n' "$checksum" "$destination" | sha256sum --check --strict -
+  local cached="$WEB_ASSET_CACHE_DIR/$checksum" staging="$task_tmp/download-$checksum"
+  if [[ -f "$cached" ]] && printf '%s  %s\n' "$checksum" "$cached" | sha256sum --check --strict - >/dev/null 2>&1; then
+    echo "Using verified cached asset SHA256=$checksum"
+  else
+    curl --fail --location --silent --show-error --retry 4 --connect-timeout 30 --max-time 1800 "$url" -o "$staging"
+    printf '%s  %s\n' "$checksum" "$staging" | sha256sum --check --strict -
+    mv "$staging" "$cached"
+  fi
+  cp "$cached" "$destination"
 }
 
 use_selected_registry() {
@@ -126,24 +135,29 @@ with zipfile.ZipFile(sys.argv[1]) as jar:
     assert jar.testzip() is None, 'Corrupt JAR entry'
 PY
 # Keep modern OCR dependencies independent of Spyder/QGIS's apt Python packages.
-# Bridge only the three Ubuntu UNO modules, not the whole system site-packages.
+# Bridge only Ubuntu's UNO modules and native directory, not all site-packages.
 python3 -m venv /opt/stirling-pdf/venv
 python3 - /opt/stirling-pdf/venv <<'PY'
 import importlib.util
 from pathlib import Path
 import subprocess
 import sys
+import uno  # Ubuntu's bootstrap discovers its matching native UNO directory.
 
 site = Path(subprocess.check_output(
     [sys.argv[1] + '/bin/python', '-c', 'import sysconfig; print(sysconfig.get_paths()["purelib"])'],
     text=True).strip())
-for module in ('uno', 'unohelper', 'pyuno'):
+for module in ('uno', 'unohelper'):
     spec = importlib.util.find_spec(module)
     assert spec and spec.origin, f'Ubuntu python3-uno module missing: {module}'
     source = Path(spec.origin).resolve(strict=True)
-    # Preserve the import name when Ubuntu's pyuno.so is itself a symlink.
     target = site / Path(spec.origin).name
     target.symlink_to(source)
+# pyuno.so locates libpyuno.so relative to itself. Do not relocate/symlink it
+# into site-packages: retain the LibreOffice directory for native library lookup.
+native = importlib.util.find_spec('pyuno')
+assert native and native.origin, 'Ubuntu UNO native module was not initialized'
+(site / 'free-desktop-uno.pth').write_text(str(Path(native.origin).parent) + '\n')
 PY
 /opt/stirling-pdf/venv/bin/python -m pip install --no-cache-dir --prefer-binary -r "$WEB_SOURCE_DIR/stirling/requirements.txt"
 /opt/stirling-pdf/venv/bin/python -m pip check

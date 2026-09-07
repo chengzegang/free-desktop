@@ -128,7 +128,9 @@ ARG BUILD_NPM_REGISTRY=
 ARG BUILD_PIP_INDEX_URL=
 COPY web/ /opt/free-desktop/web/
 COPY --chmod=0755 scripts/install-web-apps.sh scripts/run-web-apps.sh /opt/free-desktop/scripts/
-RUN NPM_CONFIG_REGISTRY="${BUILD_NPM_REGISTRY:-${NPM_REGISTRY}}" \
+RUN --mount=type=cache,id=free-desktop-web-assets,target=/var/cache/free-desktop/web-assets,sharing=locked \
+    WEB_ASSET_CACHE_DIR=/var/cache/free-desktop/web-assets \
+    NPM_CONFIG_REGISTRY="${BUILD_NPM_REGISTRY:-${NPM_REGISTRY}}" \
     PIP_INDEX_URL="${BUILD_PIP_INDEX_URL:-${PIP_INDEX_URL}}" \
     /opt/free-desktop/scripts/install-web-apps.sh
 
