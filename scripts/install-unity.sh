@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Unity Hub and Editor downloads are public; license activation is a runtime step.
 # Pinned defaults came from Unity's public APT index and Editor release API.
-set -euo pipefail
+set -Eeuo pipefail
+# Keep failures actionable without echoing download URLs or authenticated mirrors.
+trap 'printf "Unity installation failed at line %s (exit %s).\n" "$LINENO" "$?" >&2' ERR
 test "$(id -u)" = 0 || { echo 'Unity installation requires root.' >&2; exit 1; }
 test "$(dpkg --print-architecture)" = amd64 || { echo 'Unity requires linux/amd64.' >&2; exit 1; }
 
@@ -62,6 +64,9 @@ apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     "$hub_archive" libgtk2.0-0t64 libglu1-mesa libncurses6 libnss3 libnspr4 \
     libxss1 libxtst6 libasound2t64 libvulkan1
+# Current official DEBs ship /usr/bin/unityhub as a relative symlink into
+# /usr/lib/unityhub. Check that vendor launcher before the large Editor install.
+test -x /usr/bin/unityhub
 
 editor_archive="$cache_dir/Unity-${UNITY_EDITOR_VERSION}.tar.xz"
 download "$UNITY_EDITOR_URL" "$editor_archive"
@@ -90,12 +95,12 @@ cat > /usr/local/bin/unityhub <<'EOF'
 # Hub uses Chromium; root needs a per-process exception, not a global policy.
 set -euo pipefail
 if [[ "$(id -u)" == 0 ]]; then
-    exec /opt/unityhub/unityhub --no-sandbox --disable-dev-shm-usage "$@"
+    exec /usr/bin/unityhub --no-sandbox --disable-dev-shm-usage "$@"
 fi
-exec /opt/unityhub/unityhub "$@"
+exec /usr/bin/unityhub "$@"
 EOF
 chmod 0755 /usr/local/bin/unity-editor /usr/local/bin/unityhub
-test -x /opt/unityhub/unityhub
+test -x /usr/bin/unityhub
 
 # Vendor desktop files may bypass PATH, so route their executable through the
 # root-aware wrapper while preserving their existing arguments and URI handling.
