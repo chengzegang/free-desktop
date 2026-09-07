@@ -106,6 +106,10 @@ RUN curl -fL --retry 3 --connect-timeout 30 --max-time 300 \
 FROM languages AS vendor-apps
 ARG DESKTOP_ASSET_BASE_URL=
 ENV DESKTOP_ASSET_MANIFEST=/opt/free-desktop/config/desktop-assets.json
+# Bound later repository refreshes: a stalled connection must not leave an
+# otherwise cached desktop build waiting indefinitely for package metadata.
+RUN printf 'Acquire::http::Timeout "60";\nAcquire::https::Timeout "60";\nAcquire::Retries "3";\nAPT::Update::Error-Mode "any";\n' \
+    > /etc/apt/apt.conf.d/80free-desktop-network
 COPY config/desktop-assets.json /opt/free-desktop/config/
 COPY --chmod=0755 scripts/install-desktop-extras.sh scripts/extract-appimage.py /opt/free-desktop/scripts/
 RUN --mount=type=cache,id=free-desktop-assets,target=/var/cache/free-desktop/assets,sharing=locked \

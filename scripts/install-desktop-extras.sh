@@ -88,14 +88,39 @@ for asset in lock['assets']:
         url += '?t=' + timestamp + '&k=' + signature
     temporary = destination.with_name(destination.name + '.partial')
     print(f"Downloading: {asset['id']} {asset['version']}", flush=True)
-    transfer = subprocess.run([
-        'curl', '--fail', '--silent', '--show-error', '--location',
-        '--retry', '5', '--retry-all-errors', '--connect-timeout', '30',
-        '--max-time', os.environ.get('DESKTOP_DOWNLOAD_TIMEOUT', '3600'),
-        '--output', str(temporary), url
-    ])
-    if transfer.returncode:
-        raise SystemExit(f"Download failed: {asset['id']} (curl exit {transfer.returncode})")
+    # Resume interrupted large archives instead of discarding every completed
+    # byte on a proxy disconnect. The immutable checksum is the completion test.
+    deadline = time.monotonic() + int(os.environ.get('DESKTOP_DOWNLOAD_TIMEOUT', '3600'))
+    restarted_without_range = False
+    no_progress = 0
+    for attempt in range(64):
+        if temporary.exists() and checksum(temporary, algorithm) == expected:
+            break
+        remaining = int(deadline - time.monotonic())
+        if remaining <= 0:
+            raise SystemExit(f"Download deadline reached: {asset['id']}")
+        previous_size = temporary.stat().st_size if temporary.exists() else 0
+        transfer = subprocess.run([
+            'curl', '--fail', '--silent', '--show-error', '--location',
+            '--continue-at', '-', '--connect-timeout', '30',
+            '--speed-limit', '1024', '--speed-time', '60',
+            '--max-time', str(min(600, remaining)),
+            '--output', str(temporary), url
+        ])
+        if transfer.returncode == 0:
+            break
+        # Servers which do not implement byte ranges get one clean restart.
+        if transfer.returncode == 33 and not restarted_without_range:
+            temporary.unlink(missing_ok=True)
+            restarted_without_range = True
+        downloaded = temporary.stat().st_size if temporary.exists() else 0
+        no_progress = 0 if downloaded > previous_size else no_progress + 1
+        print(f"Retry {attempt + 1}/64: {asset['id']} retained {downloaded} bytes (curl exit {transfer.returncode})", flush=True)
+        if no_progress >= 6:
+            raise SystemExit(f"Download made no progress in six attempts: {asset['id']}")
+        time.sleep(2)
+    else:
+        raise SystemExit(f"Download failed after 64 attempts: {asset['id']}")
     if checksum(temporary, algorithm) != expected:
         temporary.unlink()
         raise SystemExit(f"Checksum mismatch: {asset['id']}; refusing to install")
