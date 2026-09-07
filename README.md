@@ -21,6 +21,10 @@ docker compose up -d
 默认仅发布宿主机 `127.0.0.1:6080`，没有启用桌面访问密码。Compose 配置了
 `linux/amd64`、`user: 0:0` 和 2 GiB `/dev/shm`；不需要 `--privileged`。
 Apple Silicon 上使用 amd64 仿真，安装和大型编辑器启动可能较慢。
+原生 amd64 构建器可传入 `--build-arg VERIFY_NATIVE_RUNTIME=1`，在安装桌面
+依赖后执行有时限的 ZeroMQ 子进程及 Spyder 编辑器/IPython 实际执行检查。
+该检查输出 `SPYDER_SMOKE` 结果，并将报告与截图保存在镜像的
+`/usr/local/share/free-desktop/native-spyder/`。
 
 ```bash
 docker compose exec desktop bash

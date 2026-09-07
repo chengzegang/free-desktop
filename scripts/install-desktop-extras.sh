@@ -271,6 +271,15 @@ if [[ "$stage" == vendor || "$stage" == all ]]; then
     configure_vendor_repositories
 fi
 if [[ "$stage" == extras || "$stage" == all ]]; then
+    # The upstream WPS DEB uses these during postinst without declaring them.
+    # Check before downloading/extracting rather than discovering a missing
+    # maintainer-script dependency after dpkg has entered half-configured state.
+    for prerequisite in hexdump readelf; do
+        command -v "$prerequisite" >/dev/null || {
+            echo "WPS installation prerequisite missing: $prerequisite (install bsdextrautils and binutils)" >&2
+            exit 1
+        }
+    done
     fetch_stage extras
     apt-get update
     install_debs extras

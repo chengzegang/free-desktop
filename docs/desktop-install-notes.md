@@ -77,7 +77,12 @@ upstream releases. FreeCAD is an official AppImage because the live Noble APT
 build had no installable `freecad` candidate.
 
 Before running this module, install `ca-certificates curl gnupg python3 unzip
-xz-utils tar` plus desktop runtime libraries. For the downloaded software include
+xz-utils tar bsdextrautils binutils` plus desktop runtime libraries. WPS's
+upstream `postinst` calls `hexdump` and `readelf` without declaring their packages
+in its DEB dependencies; `bsdextrautils` and `binutils` provide those commands.
+The installer checks them before starting the extras installation, and does not
+alter WPS's maintainer scripts or suppress a dpkg failure.
+For the downloaded software include
 `libglu1-mesa libpulse-mainloop-glib0 libnss3 libasound2t64 qt5dxcb-plugin
 libgtk-3-0t64 libglib2.0-0t64 libgl1 libegl1 libgl1-mesa-dri libgbm1 libx11-6
 libxext6 libxi6 libxrender1 libxtst6 libfreetype6 fontconfig`. APT resolves

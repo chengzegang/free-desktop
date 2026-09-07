@@ -50,6 +50,19 @@ RUN APT_MIRROR="${BUILD_APT_MIRROR:-${APT_MIRROR}}" \
         > /usr/local/share/free-desktop/apt-packages.lock.tsv \
     && rm -rf /var/lib/apt/lists/* /tmp/apt-packages.txt
 
+# Enable this bounded probe on a native amd64 builder. It deliberately remains
+# opt-in because an amd64 image built through host emulation is a different test.
+ARG VERIFY_NATIVE_RUNTIME=0
+RUN --mount=type=bind,source=config/desktop/spyder-smoke.py,target=/tmp/spyder-smoke.py,ro \
+    if [[ "${VERIFY_NATIVE_RUNTIME}" == 1 ]]; then \
+      timeout --kill-after=5s 30s python3 -u -c \
+        'import subprocess,zmq; subprocess.run(["/usr/bin/true"],check=True,timeout=5); print("ZMQ_FORK_BEFORE_PASS",flush=True); c=zmq.Context(); s=c.socket(zmq.REP); print("ZMQ_FORK_AFTER_BEGIN",flush=True); subprocess.run(["/usr/bin/true"],check=True,timeout=5); print("NATIVE_ZMQ_FORK=PASS",flush=True); s.close(linger=0); c.term()'; \
+      install -d -m 0700 /run/user/0; \
+      timeout --kill-after=10s 110s dbus-run-session -- xvfb-run -a \
+        -s '-screen 0 1280x900x24' python3 /tmp/spyder-smoke.py \
+        --output /usr/local/share/free-desktop/native-spyder --timeout 75; \
+    fi
+
 FROM desktop-base AS languages
 ARG NODE_VERSION=24.20.0
 ARG NODE_DIST_URL=https://nodejs.org/dist

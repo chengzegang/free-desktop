@@ -12,6 +12,7 @@ xfce4-terminal
 dbus-x11
 dbus-system-bus-common
 xvfb
+xauth
 x11vnc
 novnc
 websockify
@@ -59,6 +60,10 @@ bzip2
 file
 jq
 build-essential
+# WPS postinst inspects bundled ELF libraries with hexdump and readelf, but its
+# published DEB does not declare these maintainer-script dependencies.
+bsdextrautils
+binutils
 pkg-config
 libssl-dev
 python-is-python3
