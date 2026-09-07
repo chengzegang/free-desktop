@@ -30,7 +30,7 @@ process_birth() {
   raw="$(cat "/proc/$1/stat")"
   # The parenthesized command name can itself contain spaces (notably npm).
   read -r -a fields <<< "${raw##*) }"
-  [[ "${fields[0]}" != Z ]] || return 1
+  [[ "${2:-live}" == identity || "${fields[0]}" != Z ]] || return 1
   printf '%s\n' "${fields[19]}"
 }
 
@@ -43,8 +43,35 @@ running() {
   [[ "$actual" == "$born" ]] && kill -0 "$pid" 2>/dev/null
 }
 
+group_has_live_members() {
+  # Ignore the probe itself and zombies: zombies cannot retain services/ports.
+  python3 - "$1" "${2:-0}" <<'PY'
+import os
+from pathlib import Path
+import sys
+
+group, excluded = map(int, sys.argv[1:])
+for path in Path('/proc').glob('[0-9]*/stat'):
+    if int(path.parent.name) in (os.getpid(), excluded):
+        continue
+    try:
+        fields = path.read_text().rsplit(') ', 1)[1].split()
+        if int(fields[2]) == group and fields[0] not in ('Z', 'X'):
+            sys.exit(0)
+    except (FileNotFoundError, PermissionError, ProcessLookupError):
+        continue
+sys.exit(1)
+PY
+}
+
 serve() {
   settings "$app"
+  # `serve` can also be called directly from a shell. Own a process group before
+  # installing group cleanup traps so a user's terminal/desktop is never killed.
+  current_group="$(ps -o pgid= -p "$$" | tr -d ' ')"
+  if [[ "$current_group" != "$$" ]]; then
+    exec setsid "$SELF" serve "$app"
+  fi
   case "$app" in
     vue|react)
       cd "$WEB_INSTALL_DIR/${app}-demo"
@@ -77,7 +104,15 @@ serve() {
       uno_pid=$!
       # Both children inherit this service's process group and terminate together.
       stop_stirling_children() {
-        kill -TERM "$uno_pid" "${java_pid:-$uno_pid}" 2>/dev/null || true
+        trap - EXIT
+        trap '' TERM INT
+        kill -TERM -- "-$$" 2>/dev/null || true
+        for (( cleanup_attempt=0; cleanup_attempt<40; cleanup_attempt++ )); do
+          if ! group_has_live_members "$$" "$$"; then return 0; fi
+          sleep 0.2
+        done
+        # A child that ignores TERM must not survive a failed on-demand service.
+        kill -KILL -- "-$$" 2>/dev/null || true
       }
       trap stop_stirling_children EXIT
       trap 'exit 0' TERM INT
@@ -127,16 +162,43 @@ start_one() {
 }
 
 stop_one() {
-  local name="$1" pid born
-  if running "$name"; then
-    read -r pid born < "$WEB_STATE_DIR/$name.pid"
-    # Each service owns a session, so npm's Vite child is also terminated.
-    kill -TERM -- "-$pid"
-    echo "$name: stopping"
-  else
+  local name="$1" pid born actual
+  if [[ ! -r "$WEB_STATE_DIR/$name.pid" ]]; then
     echo "$name: stopped"
+    return 0
+  fi
+  read -r pid born < "$WEB_STATE_DIR/$name.pid"
+  [[ "$pid" =~ ^[0-9]+$ && "$born" =~ ^[0-9]+$ ]] || { echo "Invalid PID record for $name" >&2; return 1; }
+  if [[ -r "/proc/$pid/stat" ]]; then
+    actual="$(process_birth "$pid" identity)"
+    if [[ "$actual" != "$born" ]]; then
+      echo "$name: stale PID record; process left untouched" >&2
+      rm -f "$WEB_STATE_DIR/$name.pid"
+      return 0
+    fi
+  fi
+  # The group can remain after its leader exits (e.g. UNO's soffice child).
+  # Linux retains the PGID identity until every member has exited.
+  if group_has_live_members "$pid"; then
+    kill -TERM -- "-$pid" 2>/dev/null || true
+    for (( stop_attempt=0; stop_attempt<50; stop_attempt++ )); do
+      if ! group_has_live_members "$pid"; then break; fi
+      sleep 0.2
+    done
+    if group_has_live_members "$pid"; then
+      kill -KILL -- "-$pid" 2>/dev/null || true
+      for (( stop_attempt=0; stop_attempt<25; stop_attempt++ )); do
+        if ! group_has_live_members "$pid"; then break; fi
+        sleep 0.2
+      done
+    fi
+    if group_has_live_members "$pid"; then
+      echo "$name: process group did not terminate" >&2
+      return 1
+    fi
   fi
   rm -f "$WEB_STATE_DIR/$name.pid"
+  echo "$name: stopped"
 }
 
 case "$action" in
