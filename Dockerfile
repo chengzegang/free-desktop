@@ -107,7 +107,7 @@ FROM languages AS vendor-apps
 ARG DESKTOP_ASSET_BASE_URL=
 ENV DESKTOP_ASSET_MANIFEST=/opt/free-desktop/config/desktop-assets.json
 COPY config/desktop-assets.json /opt/free-desktop/config/
-COPY --chmod=0755 scripts/install-desktop-extras.sh /opt/free-desktop/scripts/
+COPY --chmod=0755 scripts/install-desktop-extras.sh scripts/extract-appimage.py /opt/free-desktop/scripts/
 RUN --mount=type=cache,id=free-desktop-assets,target=/var/cache/free-desktop/assets,sharing=locked \
     DESKTOP_ASSET_BASE_URL="${DESKTOP_ASSET_BASE_URL}" /opt/free-desktop/scripts/install-desktop-extras.sh vendor \
     && rm -rf /var/lib/apt/lists/*

@@ -16,6 +16,7 @@ the vendor browsers/editor and the downloadable applications:
 ```dockerfile
 COPY config/desktop-assets.json /opt/free-desktop/config/desktop-assets.json
 COPY scripts/install-desktop-extras.sh /opt/free-desktop/scripts/install-desktop-extras.sh
+COPY scripts/extract-appimage.py /opt/free-desktop/scripts/extract-appimage.py
 RUN bash /opt/free-desktop/scripts/install-desktop-extras.sh vendor
 RUN bash /opt/free-desktop/scripts/install-desktop-extras.sh extras
 ```
@@ -29,8 +30,14 @@ updates. Google/Microsoft/Mozilla signing keys themselves have SHA256 locks.
 The `extras` phase installs WPS and draw.io DEBs, Godot, GIMP with PhotoGIMP,
 FreeCAD, LibrePCB, Zotero, 3D Slicer, and Fiji. All extracted applications remain
 under `/opt/free-desktop/apps`; launchers are under `/usr/local/bin`. AppImages
-are extracted during the build and run through their `AppRun`; neither FUSE nor a
-privileged container is required. Extraction or a missing executable fails the
+are extracted during the build using `extract-appimage.py` plus `unsquashfs` and
+run through their `AppRun`. The helper reads the type-2 ELF/SquashFS layout without
+executing the AppImage runtime, whose static-PIE ELF was observed to fail under
+the current Docker amd64 emulator. Extraction excludes filesystem extended
+attributes, including the GIMP archive's SELinux host labels, which cannot be
+reapplied by an ordinary BuildKit container; file contents and executable modes
+are retained. Neither FUSE nor a privileged container is
+required. Extraction or a missing executable fails the
 build. A copy of the input lock is saved in
 `/opt/free-desktop/install-manifests/desktop-{vendor,extras}.json`.
 
@@ -77,7 +84,7 @@ upstream releases. FreeCAD is an official AppImage because the live Noble APT
 build had no installable `freecad` candidate.
 
 Before running this module, install `ca-certificates curl gnupg python3 unzip
-xz-utils tar bsdextrautils binutils` plus desktop runtime libraries. WPS's
+xz-utils tar bsdextrautils binutils squashfs-tools` plus desktop runtime libraries. WPS's
 upstream `postinst` calls `hexdump` and `readelf` without declaring their packages
 in its DEB dependencies; `bsdextrautils` and `binutils` provide those commands.
 The installer checks them before starting the extras installation, and does not

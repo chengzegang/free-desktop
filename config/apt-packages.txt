@@ -56,6 +56,7 @@ nano
 git
 ffmpeg
 xz-utils
+squashfs-tools
 bzip2
 file
 jq

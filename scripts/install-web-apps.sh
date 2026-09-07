@@ -26,7 +26,7 @@ STIRLING_IMAGEMAGICK_SHA256="${STIRLING_IMAGEMAGICK_SHA256:-b22dee096a68e7eb6771
 [[ "$(id -u)" == 0 ]] || { echo "Run the installer as root inside the image." >&2; exit 1; }
 [[ "$(dpkg --print-architecture)" == amd64 ]] || { echo "The pinned Stirling JRE is amd64." >&2; exit 1; }
 node -e 'const [a,b]=process.versions.node.split(".").map(Number); if(a<22 || (a===22 && b<12)) process.exit(1)'
-for command in curl python3 npm tar unzip tesseract gs qpdf pdftoppm libreoffice ebook-convert; do
+for command in curl python3 npm tar unzip unsquashfs tesseract gs qpdf pdftoppm libreoffice ebook-convert; do
   command -v "$command" >/dev/null || { echo "Missing prerequisite: $command" >&2; exit 1; }
 done
 mkdir -p "$WEB_INSTALL_DIR" /opt/stirling-pdf /usr/local/bin /usr/share/applications
@@ -110,11 +110,10 @@ mkdir -p /opt/stirling-pdf/jre
 tar -xzf "$task_tmp/jre.tar.gz" --strip-components=1 -C /opt/stirling-pdf/jre
 /opt/stirling-pdf/jre/bin/java -version
 # Stirling invokes ImageMagick 7's `magick`; Ubuntu Noble provides version 6.
-# Extracting the official AppImage at build time removes the FUSE requirement.
+# Read its SquashFS directly: no FUSE or execution of the AppImage ELF launcher.
 download_checked "$STIRLING_IMAGEMAGICK_URL" "$STIRLING_IMAGEMAGICK_SHA256" "$task_tmp/ImageMagick.AppImage"
-chmod +x "$task_tmp/ImageMagick.AppImage"
-(cd "$task_tmp" && ./ImageMagick.AppImage --appimage-extract >/dev/null)
-mv "$task_tmp/squashfs-root" /opt/stirling-pdf/imagemagick
+python3 "$(dirname "${BASH_SOURCE[0]}")/extract-appimage.py" \
+  "$task_tmp/ImageMagick.AppImage" /opt/stirling-pdf/imagemagick
 mkdir -p /opt/stirling-pdf/bin
 cat > /opt/stirling-pdf/bin/magick <<'EOF'
 #!/usr/bin/env bash

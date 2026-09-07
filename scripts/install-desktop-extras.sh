@@ -208,9 +208,11 @@ PY
         mkdir -p "$work/$id" "$apps_dir/$directory"
         case "$kind" in
             appimage)
-                cp "$asset_cache/$filename" "$work/$id/application.AppImage"
-                chmod 0755 "$work/$id/application.AppImage"
-                ( cd "$work/$id"; ./application.AppImage --appimage-extract > /dev/null )
+                # Modern type-2 runtimes may be static PIE executables that an
+                # amd64 emulator cannot execute. Extract their SquashFS payload
+                # directly; no AppImage runtime, FUSE, or privileged mount runs.
+                python3 "$script_dir/extract-appimage.py" \
+                    "$asset_cache/$filename" "$work/$id/squashfs-root"
                 cp -a "$work/$id/squashfs-root/." "$apps_dir/$directory/"
                 ;;
             tar)
@@ -271,15 +273,16 @@ if [[ "$stage" == vendor || "$stage" == all ]]; then
     configure_vendor_repositories
 fi
 if [[ "$stage" == extras || "$stage" == all ]]; then
-    # The upstream WPS DEB uses these during postinst without declaring them.
-    # Check before downloading/extracting rather than discovering a missing
-    # maintainer-script dependency after dpkg has entered half-configured state.
-    for prerequisite in hexdump readelf; do
+    # Check WPS's undeclared postinst tools and the AppImage extraction tool
+    # before downloading/extracting. Missing dependencies must be reported
+    # before dpkg can enter a half-configured state.
+    for prerequisite in hexdump readelf unsquashfs; do
         command -v "$prerequisite" >/dev/null || {
-            echo "WPS installation prerequisite missing: $prerequisite (install bsdextrautils and binutils)" >&2
+            echo "Desktop installation prerequisite missing: $prerequisite (install bsdextrautils, binutils, and squashfs-tools)" >&2
             exit 1
         }
     done
+    [[ -f "$script_dir/extract-appimage.py" ]] || { echo 'AppImage extraction helper is missing' >&2; exit 1; }
     fetch_stage extras
     apt-get update
     install_debs extras
