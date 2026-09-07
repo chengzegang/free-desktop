@@ -26,6 +26,10 @@ The `vendor` phase installs Chrome, Edge, VS Code, and Mozilla's Firefox DEB
 Vendor packages are downloaded by exact URL, hash checked, and passed to APT as
 local DEB files. Their official signed repositories are configured for subsequent
 updates. Google/Microsoft/Mozilla signing keys themselves have SHA256 locks.
+During each local DEB installation, APT reads only `ubuntu.sources` to resolve
+missing system dependencies. This prevents a vendor repository's same-version
+DEB from replacing the checked file; all vendor source files remain configured
+for normal updates after installation. Unity Hub uses the same procedure.
 
 The `extras` phase installs WPS and draw.io DEBs, Godot, GIMP with PhotoGIMP,
 FreeCAD, LibrePCB, Zotero, 3D Slicer, and Fiji. All extracted applications remain
@@ -56,7 +60,7 @@ DESKTOP_ASSET_CACHE="$PWD/asset-cache" bash scripts/install-desktop-extras.sh pr
 | `DESKTOP_ASSET_MANIFEST` | Installer-adjacent `../config/desktop-assets.json` |
 | `DESKTOP_ASSET_CACHE` | `/var/cache/free-desktop/assets` |
 | `DESKTOP_ASSET_BASE_URL` | Empty: use each official URL. Otherwise fetch `<base>/<locked-filename>`, retaining the original checksum. HTTP and `file://` bases are also supported for a local controlled build cache. |
-| `DESKTOP_DOWNLOAD_TIMEOUT` | 3600 seconds per artifact; five retries on transfer failures |
+| `DESKTOP_DOWNLOAD_TIMEOUT` | 3600 seconds per artifact; up to 64 attempts with resume, stopping after six attempts without progress |
 | `CHROME_APT_URI` | `https://dl.google.com/linux/chrome/deb` |
 | `MICROSOFT_APT_URI` | `https://packages.microsoft.com`; paths `/repos/edge` and `/repos/code` are appended |
 | `FIREFOX_APT_URI` | `https://packages.mozilla.org/apt` |

@@ -107,7 +107,13 @@ printf '%s  %s\n' "$UNITY_HUB_SHA256" "$hub_archive" | sha256sum --check --stric
 [[ "$(dpkg-deb --field "$hub_archive" Package)" == unityhub ]]
 [[ "$(dpkg-deb --field "$hub_archive" Version)" == "$UNITY_HUB_VERSION" ]]
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+# Keep Hub's verified local archive authoritative even if the vendor repository
+# publishes another file under the same version. Later user updates still see it.
+test -s /etc/apt/sources.list.d/ubuntu.sources
+DEBIAN_FRONTEND=noninteractive apt-get \
+    -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources \
+    -o Dir::Etc::sourceparts=- \
+    install -y --no-install-recommends --no-remove \
     "$hub_archive" libgtk2.0-0t64 libglu1-mesa libncurses6 libnss3 libnspr4 \
     libxss1 libxtst6 libasound2t64 libvulkan1
 # Current official DEBs ship /usr/bin/unityhub as a relative symlink into

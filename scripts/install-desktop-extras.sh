@@ -188,7 +188,14 @@ for asset in json.load(open(sys.argv[1]))['assets']:
 PY
     )
     if (( ${#debs[@]} )); then
-        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${debs[@]}"
+        # APT may prefer a repository's same-version DEB over an explicit local
+        # path. Resolve only Ubuntu dependencies during this install so the
+        # SHA-verified local archives are used; vendor update sources stay intact.
+        test -s /etc/apt/sources.list.d/ubuntu.sources
+        DEBIAN_FRONTEND=noninteractive apt-get \
+            -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources \
+            -o Dir::Etc::sourceparts=- \
+            install -y --no-install-recommends --no-remove "${debs[@]}"
     fi
 }
 
