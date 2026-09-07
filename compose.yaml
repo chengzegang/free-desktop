@@ -20,6 +20,8 @@ services:
         DESKTOP_ASSET_BASE_URL: ${DESKTOP_ASSET_BASE_URL:-}
     container_name: free-desktop
     user: "0:0"
+    # Allow supervised JVM and LibreOffice helpers to finish bounded shutdown.
+    stop_grace_period: 90s
     shm_size: "2gb"
     ports:
       # The default desktop has no remote password: publish only on loopback.
@@ -41,7 +43,6 @@ services:
       - root-home:/root
       - workspace:/workspace
     restart: "no"
-    stop_grace_period: 30s
 
 volumes:
   root-home:
