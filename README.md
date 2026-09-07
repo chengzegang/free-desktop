@@ -38,16 +38,19 @@ docker compose down
 镜像中的默认配置，已有卷不会自动覆盖用户设置。需要编辑宿主机项目时，可以
 在自己的 Compose override 中将该项目绑定挂载到 `/workspace/<项目名>`。
 
-如果已经有 ACR 镜像，设置 `.env` 的 `FREE_DESKTOP_IMAGE` 为完整镜像地址，
-在本机完成 registry 登录后运行：
+也可以直接使用已发布的私有 ACR 镜像。在 `.env` 设置以下地址，在本机完成对应 registry 登录后运行：
+
+```dotenv
+FREE_DESKTOP_IMAGE=pai-wl-acr-registry.cn-wulanchabu.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670
+```
 
 ```bash
 docker compose pull
 docker compose up -d --no-build
 ```
 
-ACR 仓库地址、标签、digest 与实际构建结果以发布记录为准；仓库文档不预填
-未经推送验证的地址。
+两地仓库地址、标签、digest 和验收结果见 [发布记录](docs/release-validation.md)。
+在 `innovator-cpu-only` 上使用现有 Docker 的命令见 [DSW 使用说明](docs/dsw-validation.md)。
 
 ## 软件源
 
@@ -129,8 +132,7 @@ pip 会继承选定的源。虚拟环境只在当前项目或终端中激活；�
 ## Unity
 
 Unity Hub 和 Linux Editor 默认安装，命令为 `unityhub`、`unity-editor`。
-镜像不包含账号和许可证；Unity Personal 等授权由用户在运行时通过官方流程
-完成。默认未安装额外平台构建模块。
+未登录 Unity 账号，未预置已激活的 Unity 授权；Unity Personal 等授权由用户在运行时通过官方流程完成。默认未安装额外平台构建模块。
 
 安装位置和激活说明见 [Unity 安装说明](docs/unity.md)。
 

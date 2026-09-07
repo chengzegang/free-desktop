@@ -1,0 +1,58 @@
+{
+  "status": "SUCCESS",
+  "task_id": "rst-x0offqv45pga07js",
+  "mode": "same-account, manual, single tag",
+  "source": {
+    "region": "cn-wulanchabu",
+    "instance_name": "pai-wl-acr",
+    "instance_id": "cri-c85w3chdvgap0ntn",
+    "repository_id": "crr-l1gd6je6owkleocs",
+    "repository": "computer-use-agent/free-desktop"
+  },
+  "target": {
+    "region": "cn-beijing",
+    "instance_name": "agent-rl-acr",
+    "instance_id": "cri-h0hcfm1j42x9wiw6",
+    "repository_id": "crr-fbii5ifklerainlx",
+    "repository": "computer-use-agent/free-desktop"
+  },
+  "source_tag": "ubuntu24.04-amd64-20260907-7cb72c9-dsw-native-r5",
+  "target_tag": "ubuntu24.04-amd64-20260907-7cb72c9-dsw-native-r5",
+  "overwrite": false,
+  "priority": 3,
+  "started_at": "2026-09-07T21:09:43+08:00",
+  "source_manifest_digest": "sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+  "platform": "linux/amd64",
+  "total_size_display": "12.193 GB",
+  "last_observed_synced_size_display": "12.193 GB",
+  "verification_scope": "ACR service replication and console readback; no direct Beijing Docker pull from DSW.",
+  "updated_at": "2026-09-07T21:16:32+08:00",
+  "artifact_status": "SUCCESS",
+  "all_24_layers_status": "SUCCESS",
+  "target_manifest_digest": "sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+  "target_readback": {
+    "region": "cn-beijing",
+    "tag": "ubuntu24.04-amd64-20260907-7cb72c9-dsw-native-r5",
+    "updated_at": "2026-09-07T21:16:33+08:00",
+    "manifest_digest": "sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+    "status": "NORMAL",
+    "immutable": true,
+    "private": true,
+    "platform": "linux/amd64",
+    "size_display": "12.193 GB",
+    "source_revision": "7cb72c9a78609b0a24874753fc800105e95a6d08",
+    "image_version": "ubuntu24.04-amd64-20260907-7cb72c9-dsw-native-r5",
+    "user": "0:0",
+    "entrypoint": [
+      "/usr/bin/tini",
+      "--",
+      "/usr/local/bin/start-desktop.sh"
+    ],
+    "cmd": [
+      "desktop"
+    ],
+    "home": "/root",
+    "package_mirrors": "TUNA APT; official Ubuntu security; Huawei npm/pip"
+  },
+  "evidence_origin": "Parent read source sync record terminal success, artifact and 24 layer success, and independently refreshed Beijing version and layer information pages. No hidden browser requests or credential export."
+}

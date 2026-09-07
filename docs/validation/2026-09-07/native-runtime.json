@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "source_revision": "7cb72c9a78609b0a24874753fc800105e95a6d08",
+  "image_config_digest": "sha256:dd818c8a524decfef1346a4ecacdaa98345818e9beab487e99dde68fe0af5011",
+  "host": "innovator-cpu-only",
+  "platform": "linux/amd64",
+  "run_id": "9456d4d21bc2472eb18987196deb8a75",
+  "started_utc": "2026-09-07T12:51:29.155151+00:00",
+  "finished_utc": "2026-09-07T12:51:45.059746+00:00",
+  "resource_limits": {
+    "cpus": 4,
+    "memory": "8g",
+    "shm": "2g",
+    "pids": 2048
+  },
+  "checks": {
+    "exact_image": {
+      "status": "PASS"
+    },
+    "installed_inventory": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "inventory_cleanup": {
+      "status": "PASS"
+    },
+    "desktop_health": {
+      "status": "PASS"
+    },
+    "native_root": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "host_novnc": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "libreoffice_desktop_smoke": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "chrome_root_local_html": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "spyder_editor_qt_kernel": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "post_smoke_health": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "artifact_copy": {
+      "status": "PASS"
+    },
+    "graceful_shutdown": {
+      "status": "PASS",
+      "exit_code": 0
+    }
+  },
+  "runtime_identity": {
+    "container_id": "d9203e53780787adbfa60767c8439d3798ffa81587ec9e4a4b59195b1e8d8ff0",
+    "container_image": "sha256:dd818c8a524decfef1346a4ecacdaa98345818e9beab487e99dde68fe0af5011",
+    "user": "0:0",
+    "health_before_stop": "healthy",
+    "published_ports": {
+      "6080/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "16080"
+        }
+      ]
+    }
+  },
+  "cleanup": {
+    "inventory_removed": true,
+    "desktop_stopped": true,
+    "desktop_removed": true,
+    "desktop_exit_code": 143,
+    "oom_killed": false
+  },
+  "screenshots": {
+    "desktop-smoke.png": {
+      "sha256": "f842f4cb261c268d486e47bf3dc80652911a12757bafb412a1ba6661f4035ab7",
+      "size_bytes": 96809,
+      "visual_review": "Parent and independent reviewer viewed the original PNG"
+    },
+    "spyder.png": {
+      "sha256": "85f1460ea9a4da1a6ba403a7b0e7a19fd97f4c9f0f472851a6101bd4da23a435",
+      "size_bytes": 144071,
+      "visual_review": "Parent and independent reviewer viewed the original PNG"
+    }
+  },
+  "limitations": [
+    "Selected native acceptance workflows; not every GUI application was exercised.",
+    "Unity Hub/Editor installed but not activated or project-tested.",
+    "Web application functional tests were performed separately; final-image build/dependency checks passed.",
+    "LibreOffice first-run tips and a non-fatal Spyder pipe-buffer warning were visible."
+  ],
+  "evidence_origin": "Curated from the exact r5 runtime summary, raw container inspect, and checksum-verified synthetic screenshots; contains no credentials."
+}
