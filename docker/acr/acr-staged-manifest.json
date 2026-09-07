@@ -1,0 +1,37 @@
+{
+  "canonical_dockerfile_sha256": "93d2081589fc3c22fbec698fc46d6fd9612ca35e1c5a2d98c375d9ba4c003c07",
+  "files": {
+    "Dockerfile.base": "2aa6a76aeb7203551970a5f41727e811b45e13982e0d00e8cc7c7075412a21d9",
+    "Dockerfile.desktop": "05fc480e478b078087a7cc1dff60b72fbaf66fa60aaf2a3c6615f7084282128b",
+    "Dockerfile.full": "01e6785398cc17c1aa546fe4b73e53f1836926ba8b466d1d6cf9c842687a3ac3"
+  },
+  "preserved_source_stage_order": [
+    "desktop-base",
+    "languages",
+    "vendor-apps",
+    "desktop-apps",
+    "unity-apps",
+    "web-apps",
+    "free-desktop"
+  ],
+  "source_fragment_sha256": {
+    "base": "70b6c9edf1992719b0990506175d73b7a987c936f49efeaa2c194f82a854b646",
+    "desktop": "44a39fea61ae49482f6f0f36393b252d138a1aff2b44a58e70f3c409c0a11d9a",
+    "full": "f9cfa813b7fc0d526ec17a9263d723b0f222433b01e46832d80cc2fe62f6d97a"
+  },
+  "preserved_run_count": 11,
+  "preserved_copy_count": 10,
+  "generated_build_instructions_match_source": true,
+  "added_parent_digest_guard_runs": 2,
+  "shell_syntax_checked_runs": 13,
+  "parent_arguments": {
+    "Dockerfile.desktop": "BASE_IMAGE",
+    "Dockerfile.full": "DESKTOP_IMAGE"
+  },
+  "extra_legacy_arguments_required": [],
+  "required_publication_arguments": [
+    "SOURCE_REVISION",
+    "IMAGE_VERSION"
+  ],
+  "build_or_runtime_executed": false
+}

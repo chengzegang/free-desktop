@@ -1,0 +1,58 @@
+# syntax=docker/dockerfile:1
+# Generated checkpoint; use only a verified published parent digest.
+ARG DESKTOP_IMAGE
+FROM ${DESKTOP_IMAGE} AS desktop-apps
+ARG DESKTOP_IMAGE
+# SHELL, USER, WORKDIR, PATH and ENV are inherited from that image.
+RUN [[ "${DESKTOP_IMAGE}" =~ ^[^[:space:]@]+/[^[:space:]@]+@sha256:[0-9a-f]{64}$ ]] \
+    || { echo 'DESKTOP_IMAGE must be a full image reference pinned by sha256 digest.' >&2; exit 2; }
+
+FROM desktop-apps AS unity-apps
+COPY --chmod=0755 scripts/install-unity.sh /opt/free-desktop/scripts/
+RUN --mount=type=cache,id=free-desktop-unity,target=/var/cache/free-desktop,sharing=locked \
+    /opt/free-desktop/scripts/install-unity.sh \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM unity-apps AS web-apps
+ARG BUILD_NPM_REGISTRY=
+ARG BUILD_PIP_INDEX_URL=
+COPY web/ /opt/free-desktop/web/
+COPY --chmod=0755 scripts/install-web-apps.sh scripts/run-web-apps.sh /opt/free-desktop/scripts/
+RUN --mount=type=cache,id=free-desktop-web-assets,target=/var/cache/free-desktop/web-assets,sharing=locked \
+    WEB_ASSET_CACHE_DIR=/var/cache/free-desktop/web-assets \
+    NPM_CONFIG_REGISTRY="${BUILD_NPM_REGISTRY:-${NPM_REGISTRY}}" \
+    PIP_INDEX_URL="${BUILD_PIP_INDEX_URL:-${PIP_INDEX_URL}}" \
+    /opt/free-desktop/scripts/install-web-apps.sh
+
+FROM web-apps AS free-desktop
+ARG SOURCE_REVISION=unknown
+ARG IMAGE_VERSION=dev
+LABEL org.opencontainers.image.title="free-desktop" \
+    org.opencontainers.image.description="Ubuntu 24.04 root desktop with configurable package mirrors" \
+    org.opencontainers.image.source="https://github.com/chengzegang/free-desktop" \
+    org.opencontainers.image.revision="${SOURCE_REVISION}" \
+    org.opencontainers.image.version="${IMAGE_VERSION}"
+COPY config/desktop/ /usr/local/share/free-desktop/
+COPY config/supervisord.conf /etc/supervisor/free-desktop.conf
+COPY --chmod=0755 scripts/start-desktop.sh scripts/healthcheck.sh scripts/desktop-smoke.sh \
+    scripts/configure-root-apps.sh /usr/local/bin/
+RUN /usr/local/bin/configure-root-apps.sh \
+    && /usr/local/bin/configure-package-sources.sh \
+    && ln -sf vnc.html /usr/share/novnc/index.html \
+    && dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\n' \
+        > /usr/local/share/free-desktop/apt-packages.lock.tsv \
+    && rm -f /etc/machine-id /var/lib/dbus/machine-id \
+    && install -m 0644 /dev/null /etc/machine-id \
+    && ln -s /etc/machine-id /var/lib/dbus/machine-id
+ENV ENABLE_WEB_APPS=0 WEB_BIND_ADDRESS=127.0.0.1
+EXPOSE 6080
+USER 0:0
+WORKDIR /workspace
+HEALTHCHECK --interval=30s --timeout=15s --start-period=90s --retries=3 \
+    CMD ["/usr/local/bin/healthcheck.sh"]
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/start-desktop.sh"]
+CMD ["desktop"]
+
+# Override inherited checkpoint labels on the complete runtime image.
+LABEL io.free-desktop.build.stage="full" \
+    io.free-desktop.build.parent="${DESKTOP_IMAGE}"

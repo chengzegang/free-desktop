@@ -10,7 +10,7 @@ root 桌面。n8n、Dify 已从本轮范围移除；Unity Hub 与 Editor 默认�
 | 类别 | 软件／工具 | 默认安装方式 | 命令或容器内 URL | 当前验收边界 |
 | --- | --- | --- | --- | --- |
 | CLI | Git | Ubuntu APT | `git` | 已定义安装与命令检查；待镜像验收 |
-| CLI | 7-Zip | Ubuntu `7zip` | `7zz` | 已定义安装与命令检查；待镜像验收 |
+| CLI | 7-Zip | Ubuntu `7zip` | `7z` | 镜像清单已确认入口；待压缩／解压任务验收 |
 | CLI | zip、unzip | Ubuntu APT；去除重复 zip | `zip`、`unzip` | 已定义安装与命令检查；待镜像验收 |
 | CLI | aria2 | Ubuntu `aria2` | `aria2c` | 已定义安装与命令检查；待镜像验收 |
 | CLI | nano | Ubuntu APT | `nano` | 已定义安装与命令检查；待镜像验收 |

@@ -8,6 +8,7 @@ APT 默认使用清华源，Ubuntu security 默认直连官方源；npm、pip �
 镜像按用户软件清单组织：普通桌面软件、科学工具、Vue/React 本地开发示例、
 drawDB、Stirling PDF，以及公开下载的 Unity Hub 和 Editor。
 完整范围与各项验收边界见 [软件清单](docs/software-inventory.md)。
+需要分次构建和发布大型镜像时，参见 [ACR 三阶段构建](docs/acr-staged-build.md)。
 
 ## 构建与启动
 

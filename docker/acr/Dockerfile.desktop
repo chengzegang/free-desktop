@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1
+# Generated checkpoint; use only a verified published parent digest.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE} AS languages
+ARG BASE_IMAGE
+# SHELL, USER, WORKDIR, PATH and ENV are inherited from that image.
+RUN [[ "${BASE_IMAGE}" =~ ^[^[:space:]@]+/[^[:space:]@]+@sha256:[0-9a-f]{64}$ ]] \
+    || { echo 'BASE_IMAGE must be a full image reference pinned by sha256 digest.' >&2; exit 2; }
+
+# Keep installers in separate layers so an application update can reuse the
+# large Ubuntu desktop and toolchain layers. Caches never enter image layers.
+FROM languages AS vendor-apps
+ARG DESKTOP_ASSET_BASE_URL=
+ENV DESKTOP_ASSET_MANIFEST=/opt/free-desktop/config/desktop-assets.json
+# Bound later repository refreshes: a stalled connection must not leave an
+# otherwise cached desktop build waiting indefinitely for package metadata.
+RUN printf 'Acquire::http::Timeout "60";\nAcquire::https::Timeout "60";\nAcquire::Retries "3";\nAPT::Update::Error-Mode "any";\n' \
+    > /etc/apt/apt.conf.d/80free-desktop-network
+COPY config/desktop-assets.json /opt/free-desktop/config/
+COPY --chmod=0755 scripts/install-desktop-extras.sh scripts/extract-appimage.py /opt/free-desktop/scripts/
+RUN --mount=type=cache,id=free-desktop-assets,target=/var/cache/free-desktop/assets,sharing=locked \
+    DESKTOP_ASSET_BASE_URL="${DESKTOP_ASSET_BASE_URL}" /opt/free-desktop/scripts/install-desktop-extras.sh vendor \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM vendor-apps AS desktop-apps
+RUN --mount=type=cache,id=free-desktop-assets,target=/var/cache/free-desktop/assets,sharing=locked \
+    DESKTOP_ASSET_BASE_URL="${DESKTOP_ASSET_BASE_URL}" /opt/free-desktop/scripts/install-desktop-extras.sh extras \
+    && rm -rf /var/lib/apt/lists/*
+
+# ARG metadata does not cross an image boundary; declare it again.
+ARG SOURCE_REVISION=unknown
+ARG IMAGE_VERSION=dev
+LABEL org.opencontainers.image.title="free-desktop" \
+    org.opencontainers.image.description="Ubuntu 24.04 root desktop with configurable package mirrors" \
+    org.opencontainers.image.source="https://github.com/chengzegang/free-desktop" \
+    org.opencontainers.image.revision="${SOURCE_REVISION}" \
+    org.opencontainers.image.version="${IMAGE_VERSION}"
+LABEL io.free-desktop.build.stage="desktop" \
+    io.free-desktop.build.parent="${BASE_IMAGE}"
