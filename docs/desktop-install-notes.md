@@ -72,6 +72,14 @@ An alternate vendor APT mirror must preserve original signed repository metadata
 Changing a download server never disables checksum validation. Upgrading a
 version means reviewing and updating both URL and checksum in the lock.
 
+Slicer uses its official Kitware **file** download endpoint. The public item
+download endpoint advertised a full-file `Content-Range` for a nonzero range in the
+2026-09-07 DSW probe, which prevented curl from resuming an interrupted download.
+The selected file's official metadata matches the locked name, 498,683,944-byte
+size, and SHA512; first and nonzero 1 MiB ranges returned the exact requested
+`Content-Range`. The version and checksum are unchanged. This transport probe
+does not replace the installer's mandatory full-file checksum verification.
+
 WPS currently uses a public JavaScript timestamp signature on its official Linux
 download page. The installer follows that same public download flow at build
 time for the locked 12.1.2.28080 package, then verifies its SHA256. It does not
