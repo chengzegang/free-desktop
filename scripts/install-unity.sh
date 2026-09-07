@@ -32,12 +32,58 @@ install -d "$cache_dir" /etc/apt/keyrings /etc/apt/sources.list.d /usr/local/bin
 
 download() {
     local url="$1" destination="$2"
-    # BuildKit cache mounts retain complete archives across repeated builds.
-    if [[ ! -s "$destination" ]]; then
-        curl --fail --location --retry 4 --connect-timeout 30 --max-time 7200 \
-            --output "${destination}.part" "$url"
-        mv "${destination}.part" "$destination"
-    fi
+    local partial="${destination}.part" deadline=$((SECONDS + 7200))
+    local attempt remaining attempt_timeout previous_size downloaded status
+    local no_progress=0 restarted_without_range=0
+    # Reuse complete and partial archives when the build cache still has them;
+    # failed builders need not retain that cache. The caller always verifies the
+    # unchanged pinned hashes before using a complete file.
+    [[ ! -s "$destination" ]] || return 0
+    for ((attempt = 1; attempt <= 128; attempt++)); do
+        remaining=$((deadline - SECONDS))
+        if ((remaining <= 0)); then
+            echo 'Unity download reached its 7200-second deadline.' >&2
+            return 1
+        fi
+        attempt_timeout=$((remaining < 600 ? remaining : 600))
+        previous_size=0
+        if [[ -f "$partial" ]]; then previous_size=$(wc -c < "$partial"); fi
+        # curl's ordinary --retry does not cover truncated responses (exit 18).
+        # Every failed transfer instead resumes from the bytes already written.
+        if curl --fail --silent --show-error --location --continue-at - \
+            --connect-timeout 30 --speed-limit 1024 --speed-time 60 \
+            --max-time "$attempt_timeout" --output "$partial" "$url"; then
+            mv "$partial" "$destination"
+            return 0
+        else
+            status=$?
+        fi
+        # A server which ignores Range gets exactly one clean restart. Further
+        # failures remain bounded and preserve the partial download for diagnosis.
+        if ((status == 33 && restarted_without_range == 0)); then
+            rm -f "$partial"
+            restarted_without_range=1
+        fi
+        downloaded=0
+        if [[ -f "$partial" ]]; then downloaded=$(wc -c < "$partial"); fi
+        if ((downloaded > previous_size)); then
+            no_progress=0
+        else
+            no_progress=$((no_progress + 1))
+        fi
+        printf 'Unity download attempt %s/128 retained %s bytes (curl exit %s).\n' \
+            "$attempt" "$downloaded" "$status" >&2
+        if ((no_progress >= 6)); then
+            echo 'Unity download made no byte progress in six attempts.' >&2
+            return 1
+        fi
+        remaining=$((deadline - SECONDS))
+        if ((attempt < 128 && remaining > 0)); then
+            sleep "$((remaining < 2 ? remaining : 2))"
+        fi
+    done
+    echo 'Unity download failed after 128 attempts.' >&2
+    return 1
 }
 
 # Install the official scoped signing key for future Hub apt updates. No global
