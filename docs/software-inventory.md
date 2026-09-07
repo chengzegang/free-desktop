@@ -16,7 +16,7 @@ UE5 保留为后续补装。
 | CLI | aria2 | Ubuntu `aria2` | `aria2c` | 已定义安装与命令检查；待镜像验收 |
 | CLI | nano | Ubuntu APT | `nano` | 已定义安装与命令检查；待镜像验收 |
 | CLI | Python | Ubuntu Python 3.12、pip、venv | `python`、`python3`、`python3 -m venv .venv` | 系统 Python 保留；项目依赖使用项目虚拟环境 |
-| CLI | Rust | 官方 rustup，默认 stable | `rustc`、`cargo`、`rustup` | 构建检查版本；实际工具链写入清单，stable 不是固定版本 |
+| CLI | Rust | 官方 rustup 1.29.1，Rust 1.98.1 | `rustc`、`cargo`、`rustup` | 构建检查版本；固定默认版本；实际工具链写入镜像清单 |
 | CLI | Node.js／npm | 官方 Node.js 24.20.0 归档 | `node`、`npm` | 增补 npm 所需运行时；构建验证校验和及版本 |
 | CLI | FFmpeg | Ubuntu APT | `ffmpeg` | 已定义安装与命令检查；待音视频任务验收 |
 | 网页开发 | Vue | 固定依赖的 Vue 3.5.42＋Vite 示例项目 | `free-desktop-web open vue`；`http://127.0.0.1:5173` | 源码、锁文件和构建步骤已定义；待容器浏览器交互验收 |
@@ -38,7 +38,7 @@ UE5 保留为后续补装。
 | 软件开发 | Visual Studio Code | 官方固定 DEB、签名 APT 源 | `code` | root 包装及用户数据目录；待编辑／终端功能验收 |
 | 游戏开发 | Unity Hub | 官方 3.21.1 DEB | `unityhub` | 默认安装；待容器 GUI／官方账号激活流程验收 |
 | 游戏开发 | Unity Editor | 官方公开 6000.3.23f1 Linux 归档 | `unity-editor` | 默认安装；官方摘要校验，不含许可证及额外平台模块；未证明项目运行成功 |
-| 游戏开发 | Unreal Engine 5 | 默认不安装；本地官方 Linux 归档补装 | 仓库脚本 `scripts/install-licensed-editors.sh unreal <归档> <版本>` | 未提供实际归档；补装与运行分别验收，Linux Editor 需非 root 用户 |
+| 游戏开发 | Unreal Engine 5 | 默认不安装；本地官方 Linux 归档补装 | 容器命令 `install-licensed-editors.sh unreal <归档> <版本>` | 未提供实际归档；补装与运行分别验收，Linux Editor 需非 root 用户 |
 | 游戏开发 | Godot | 官方 4.7.2 stable ZIP | `godot` | URL／SHA256 已核验；待项目创建／运行验收 |
 | 音频处理 | Audacity | Ubuntu APT | `audacity` | 已定义安装与命令检查；待编辑／播放／导出验收 |
 | 视频处理 | Shotcut | Ubuntu APT | `shotcut` | 已定义安装与命令检查；待剪辑／导出验收 |

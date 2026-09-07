@@ -37,8 +37,8 @@ Editor 固定 SHA-256 为 `5eb162c3f56465b0d997581385a9f483ccb046d31bbdec2cb6f4b
 # --mount type=volume,src=free-desktop-editors,dst=/opt/licensed-editors
 
 # 在容器终端中，从仓库目录运行：
-bash scripts/install-licensed-editors.sh unity /installers/Unity.tar.xz 6000.0.0f1
-bash scripts/install-licensed-editors.sh unreal /installers/Linux_Unreal_Engine.zip 5.6
+/usr/local/bin/install-licensed-editors.sh unity /installers/Unity.tar.xz 6000.0.0f1
+/usr/local/bin/install-licensed-editors.sh unreal /installers/Linux_Unreal_Engine.zip 5.6
 
 # 若有从可信来源单独获得的摘要，应附加：
 # --sha256 <64位SHA256摘要>
