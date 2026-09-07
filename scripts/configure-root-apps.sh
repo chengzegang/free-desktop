@@ -44,6 +44,17 @@ make_wrapper drawio /usr/bin/drawio chromium
 make_wrapper spyder /usr/bin/spyder qtwebengine
 make_wrapper spyder3 /usr/bin/spyder3 qtwebengine
 
+# sensible-browser executes the absolute x-www-browser alternative and can
+# bypass PATH and desktop files. Route both Debian browser alternatives through
+# the same root-aware launcher used by the desktop menu.
+if [[ -x /usr/local/bin/google-chrome ]]; then
+  for alternative in x-www-browser gnome-www-browser; do
+    update-alternatives --install "/usr/bin/$alternative" "$alternative" \
+      /usr/local/bin/google-chrome 250
+    update-alternatives --set "$alternative" /usr/local/bin/google-chrome
+  done
+fi
+
 python3 - <<'PY'
 from pathlib import Path
 import re

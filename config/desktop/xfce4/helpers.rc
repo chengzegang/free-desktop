@@ -1,0 +1,5 @@
+# The system's sensible-browser helper calls /usr/bin/x-www-browser directly.
+# Select Chrome's PATH-aware XFCE helper so root uses /usr/local/bin/google-chrome.
+WebBrowser=google-chrome
+TerminalEmulator=xfce4-terminal
+FileManager=thunar

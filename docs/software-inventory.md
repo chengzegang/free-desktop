@@ -1,8 +1,7 @@
 # 软件清单与验收边界
 
 本表对照用户更新后的清单。默认镜像目标为 Ubuntu 24.04、Linux amd64、
-root 桌面。n8n、Dify 已从本轮范围移除；Unity Hub 与 Editor 默认安装，
-UE5 保留为后续补装。
+root 桌面。n8n、Dify 已从本轮范围移除；Unity Hub 与 Editor 默认安装。
 
 表中的命令与 URL 是源码定义的安装入口，**不能据此认定软件已实际运行成功**。
 “待镜像验收”表示本表编写时没有该软件的完整容器 GUI 操作证据；后续通过项
@@ -38,7 +37,6 @@ UE5 保留为后续补装。
 | 软件开发 | Visual Studio Code | 官方固定 DEB、签名 APT 源 | `code` | root 包装及用户数据目录；待编辑／终端功能验收 |
 | 游戏开发 | Unity Hub | 官方 3.21.1 DEB | `unityhub` | 默认安装；待容器 GUI／官方账号激活流程验收 |
 | 游戏开发 | Unity Editor | 官方公开 6000.3.23f1 Linux 归档 | `unity-editor` | 默认安装；官方摘要校验，不含许可证及额外平台模块；未证明项目运行成功 |
-| 游戏开发 | Unreal Engine 5 | 默认不安装；本地官方 Linux 归档补装 | 容器命令 `install-licensed-editors.sh unreal <归档> <版本>` | 未提供实际归档；补装与运行分别验收，Linux Editor 需非 root 用户 |
 | 游戏开发 | Godot | 官方 4.7.2 stable ZIP | `godot` | URL／SHA256 已核验；待项目创建／运行验收 |
 | 音频处理 | Audacity | Ubuntu APT | `audacity` | 已定义安装与命令检查；待编辑／播放／导出验收 |
 | 视频处理 | Shotcut | Ubuntu APT | `shotcut` | 已定义安装与命令检查；待剪辑／导出验收 |
@@ -58,13 +56,13 @@ Ghostscript、qpdf、Poppler、Calibre、ImageMagick 等；这些是功能依赖
 不作为用户目录新增的推荐软件。
 
 root Chromium／Electron 启动参数、AppImage 解包及应用配置说明见
-[桌面安装说明](desktop-install-notes.md)。Unity／UE 的授权、容器支持与
-root 边界见 [编辑器安装说明](licensed-editors.md)。
+[桌面安装说明](desktop-install-notes.md)。Unity 的授权、容器支持与
+root 边界见 [Unity 安装说明](unity.md)。
 
 ## 参考资料
 
 - [桌面软件官方发布与校验来源](desktop-install-notes.md#official-references)
-- [Unity／UE 官方文档及发布来源](licensed-editors.md#参考资料)
+- [Unity 官方文档及发布来源](unity.md#参考资料)
 - [Vue 官方文档](https://vuejs.org/guide/introduction.html)
 - [React 官方文档](https://react.dev/learn)
 - [drawDB 官方仓库](https://github.com/drawdb-io/drawdb)

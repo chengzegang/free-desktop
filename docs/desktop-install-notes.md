@@ -116,8 +116,8 @@ baked PhotoGIMP settings, so the main entrypoint must seed empty homes from
 
 ## Scope and validation
 
-This module intentionally does not install Unity/Unity Hub, UE5, Vue/React,
-Stirling PDF, drawDB, n8n, or Dify; those have separate installation or service
+This module intentionally does not install Unity/Unity Hub, Vue/React,
+Stirling PDF, or drawDB; those have separate installation or service
 modules. No entry in that group is implied to be installed by this script.
 WPS, Chrome, Edge, and the Microsoft VS Code build are public downloads with
 their own license terms; being downloadable does not mean they are open source.

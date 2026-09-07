@@ -10,6 +10,10 @@ ARG APT_MIRROR=https://mirrors.tuna.tsinghua.edu.cn/ubuntu/
 ARG APT_SECURITY_MIRROR=https://security.ubuntu.com/ubuntu/
 ARG NPM_REGISTRY=https://mirrors.huaweicloud.com/repository/npm/
 ARG PIP_INDEX_URL=https://repo.huaweicloud.com/repository/pypi/simple/
+# A cloud builder can use a reachable transport while preserving the runtime
+# defaults. Empty build-only overrides inherit the corresponding normal source.
+ARG BUILD_APT_MIRROR=
+ARG BUILD_APT_SECURITY_MIRROR=
 ENV APT_MIRROR=${APT_MIRROR} \
     APT_SECURITY_MIRROR=${APT_SECURITY_MIRROR} \
     NPM_REGISTRY=${NPM_REGISTRY} \
@@ -34,7 +38,9 @@ RUN test "${TARGETARCH}" = amd64 \
     && rm -rf /var/lib/apt/lists/*
 COPY --chmod=0755 scripts/configure-package-sources.sh /usr/local/bin/
 COPY config/apt-packages.txt /tmp/apt-packages.txt
-RUN /usr/local/bin/configure-package-sources.sh \
+RUN APT_MIRROR="${BUILD_APT_MIRROR:-${APT_MIRROR}}" \
+    APT_SECURITY_MIRROR="${BUILD_APT_SECURITY_MIRROR:-${APT_SECURITY_MIRROR}}" \
+    /usr/local/bin/configure-package-sources.sh \
     && apt-get update \
     && sed -e 's/#.*//' -e '/^[[:space:]]*$/d' /tmp/apt-packages.txt \
         | xargs apt-get install -y --no-install-recommends \
@@ -105,9 +111,13 @@ RUN --mount=type=cache,id=free-desktop-unity,target=/var/cache/free-desktop,shar
     && rm -rf /var/lib/apt/lists/*
 
 FROM unity-apps AS web-apps
+ARG BUILD_NPM_REGISTRY=
+ARG BUILD_PIP_INDEX_URL=
 COPY web/ /opt/free-desktop/web/
 COPY --chmod=0755 scripts/install-web-apps.sh scripts/run-web-apps.sh /opt/free-desktop/scripts/
-RUN /opt/free-desktop/scripts/install-web-apps.sh
+RUN NPM_CONFIG_REGISTRY="${BUILD_NPM_REGISTRY:-${NPM_REGISTRY}}" \
+    PIP_INDEX_URL="${BUILD_PIP_INDEX_URL:-${PIP_INDEX_URL}}" \
+    /opt/free-desktop/scripts/install-web-apps.sh
 
 FROM web-apps AS free-desktop
 ARG SOURCE_REVISION=unknown
@@ -120,8 +130,9 @@ LABEL org.opencontainers.image.title="free-desktop" \
 COPY config/desktop/ /usr/local/share/free-desktop/
 COPY config/supervisord.conf /etc/supervisor/free-desktop.conf
 COPY --chmod=0755 scripts/start-desktop.sh scripts/healthcheck.sh scripts/desktop-smoke.sh \
-    scripts/configure-root-apps.sh scripts/install-licensed-editors.sh /usr/local/bin/
+    scripts/configure-root-apps.sh /usr/local/bin/
 RUN /usr/local/bin/configure-root-apps.sh \
+    && /usr/local/bin/configure-package-sources.sh \
     && ln -sf vnc.html /usr/share/novnc/index.html \
     && dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\n' \
         > /usr/local/share/free-desktop/apt-packages.lock.tsv \

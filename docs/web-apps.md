@@ -38,6 +38,8 @@ GitHub/Adoptium 构件不属于 apt/npm/pip 源。安装脚本支持 `DRAWDB_URL
 
 构建脚本的 `WEB_APPS_INSTALL=PASS` 表示源码构建、构件内容和依赖检查通过，不表示所有图形交互和 PDF 端点已验收。可在成品镜像中运行 `python3 /opt/free-desktop/web/smoke-stirling.py`，验证 PDF 合并及 DOCX 到 PDF 的实际产物。浏览器验证还应覆盖 Vue/React 按钮、drawDB 新建表及 SQL 编辑器。图像格式、OCR 语言、复杂 Office 排版等应按照具体任务再验收，不能由首页 HTTP 200 推断。
 
+2026-09-07 的本地预验证已完成 Vue、React、drawDB 三个项目的真实生产构建。drawDB 在独立 Chrome 会话中成功新建并自动保存一张 MySQL 表，Code 面板显示生成的 DBML；观察到的 18 条请求均为 loopback 或本地 blob，Monaco 主程序、worker、图标及字体均成功从本地加载。这个记录属于 macOS 浏览器加固定源码构建验证；Linux 成品镜像及 Stirling PDF 功能烟测结果应以最终构建证据为准。
+
 ## 官方参考（核验日期：2026-09-07）
 
 - [Vue 快速开始](https://vuejs.org/guide/quick-start.html)

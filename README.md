@@ -6,8 +6,8 @@ APT 默认使用清华源，Ubuntu security 默认直连官方源；npm、pip �
 华为源，构建与运行时均可配置。
 
 镜像按用户软件清单组织：普通桌面软件、科学工具、Vue/React 本地开发示例、
-drawDB、Stirling PDF，以及公开下载的 Unity Hub 和 Editor。UE5 提供本地
-归档补装入口。完整范围与各项验收边界见 [软件清单](docs/software-inventory.md)。
+drawDB、Stirling PDF，以及公开下载的 Unity Hub 和 Editor。
+完整范围与各项验收边界见 [软件清单](docs/software-inventory.md)。
 
 ## 构建与启动
 
@@ -59,6 +59,11 @@ ACR 仓库地址、标签、digest 与实际构建结果以发布记录为准；
 `docker compose up -d --force-recreate`。启动脚本会重写 APT、npm、pip
 配置；安装系统包前仍需执行 `apt-get update`。若要改变构建时使用的源，
 重新执行 `docker compose build`。
+
+云端构建器访问某个镜像站受限时，可以只为构建传入
+`BUILD_APT_MIRROR`、`BUILD_APT_SECURITY_MIRROR`、`BUILD_NPM_REGISTRY`、
+`BUILD_PIP_INDEX_URL`。它们不会改变成品镜像的运行时默认源。例如
+`--build-arg BUILD_APT_MIRROR=https://archive.ubuntu.com/ubuntu/`。
 
 不使用 Compose 时也可传入参数，例如：
 
@@ -116,15 +121,13 @@ python -m pip install pandas
 pip 会继承选定的源。虚拟环境只在当前项目或终端中激活；不把它全局加入
 镜像 PATH，也不使用 `--break-system-packages`。
 
-## Unity 与 UE5
+## Unity
 
 Unity Hub 和 Linux Editor 默认安装，命令为 `unityhub`、`unity-editor`。
 镜像不包含账号和许可证；Unity Personal 等授权由用户在运行时通过官方流程
 完成。默认未安装额外平台构建模块。
 
-UE5 不包含在默认镜像中。可以使用自己从官方取得的 Linux 归档，按
-[编辑器安装说明](docs/licensed-editors.md) 补装。UE 的 Linux 编辑器需要
-单独准备非 root 运行用户；这不改变整个镜像默认 root 的约定。
+安装位置和激活说明见 [Unity 安装说明](docs/unity.md)。
 
 ## 验证范围
 
@@ -139,7 +142,7 @@ docker compose exec desktop /usr/local/bin/desktop-smoke.sh /workspace/desktop-s
 
 该测试检查 root、软件源配置、桌面服务、LibreOffice 保存/重新打开文档、真实
 GUI 窗口和截图。它不代表清单中每个应用都已完成逐项操作验收，也不代表
-Unity 已激活或 UE 已安装。实际通过项、日志与发布状态以本次构建产生的验收
+Unity 已激活。实际通过项、日志与发布状态以本次构建产生的验收
 记录为准。
 
 ## 参考资料
@@ -151,4 +154,4 @@ Unity 已激活或 UE 已安装。实际通过项、日志与发布状态以本�
 - [Python venv](https://docs.python.org/3/library/venv.html)
 - [noVNC](https://novnc.com/info.html)
 - [逐软件官方来源与下载校验](docs/desktop-install-notes.md#official-references)
-- [Unity／UE 官方来源与运行边界](docs/licensed-editors.md#参考资料)
+- [Unity 官方来源与运行边界](docs/unity.md#参考资料)
