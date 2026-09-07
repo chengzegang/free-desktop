@@ -1,0 +1,12 @@
+.git
+.venv
+.uv-cache
+**/__pycache__
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+vendor
+evidence
+*.log

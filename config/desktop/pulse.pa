@@ -1,0 +1,6 @@
+# Keep an audio device available even when the host has no sound hardware.
+.fail
+load-module module-native-protocol-unix
+load-module module-null-sink sink_name=desktop sink_properties=device.description=Desktop
+set-default-sink desktop
+set-default-source desktop.monitor

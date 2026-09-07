@@ -1,0 +1,48 @@
+name: free-desktop
+
+services:
+  desktop:
+    image: ${FREE_DESKTOP_IMAGE:-free-desktop:ubuntu24.04}
+    platform: linux/amd64
+    build:
+      context: .
+      args:
+        UBUNTU_IMAGE: ${UBUNTU_IMAGE:-ubuntu:24.04}
+        APT_MIRROR: ${APT_MIRROR:-https://mirrors.tuna.tsinghua.edu.cn/ubuntu/}
+        APT_SECURITY_MIRROR: ${APT_SECURITY_MIRROR:-https://security.ubuntu.com/ubuntu/}
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://mirrors.huaweicloud.com/repository/npm/}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://repo.huaweicloud.com/repository/pypi/simple/}
+        NODE_VERSION: ${NODE_VERSION:-24.20.0}
+        NODE_DIST_URL: ${NODE_DIST_URL:-https://nodejs.org/dist}
+        RUST_VERSION: ${RUST_VERSION:-1.98.1}
+        RUSTUP_DIST_SERVER: ${RUSTUP_DIST_SERVER:-https://static.rust-lang.org}
+        RUSTUP_UPDATE_ROOT: ${RUSTUP_UPDATE_ROOT:-https://static.rust-lang.org/rustup}
+        DESKTOP_ASSET_BASE_URL: ${DESKTOP_ASSET_BASE_URL:-}
+    container_name: free-desktop
+    user: "0:0"
+    shm_size: "2gb"
+    ports:
+      # The default desktop has no remote password: publish only on loopback.
+      - "127.0.0.1:${NOVNC_PORT:-6080}:6080"
+    environment:
+      APT_MIRROR: ${APT_MIRROR:-https://mirrors.tuna.tsinghua.edu.cn/ubuntu/}
+      APT_SECURITY_MIRROR: ${APT_SECURITY_MIRROR:-https://security.ubuntu.com/ubuntu/}
+      NPM_REGISTRY: ${NPM_REGISTRY:-https://mirrors.huaweicloud.com/repository/npm/}
+      NPM_CONFIG_REGISTRY: ${NPM_REGISTRY:-https://mirrors.huaweicloud.com/repository/npm/}
+      PIP_INDEX_URL: ${PIP_INDEX_URL:-https://repo.huaweicloud.com/repository/pypi/simple/}
+      TZ: ${TZ:-Asia/Shanghai}
+      DESKTOP_RESOLUTION: ${DESKTOP_RESOLUTION:-1920x1080}
+      DESKTOP_DEPTH: "24"
+      ENABLE_WEB_APPS: ${ENABLE_WEB_APPS:-0}
+      WEB_BIND_ADDRESS: "127.0.0.1"
+      STIRLING_JAVA_MAX_HEAP: ${STIRLING_JAVA_MAX_HEAP:-2g}
+    volumes:
+      # A new root-home volume is initialized from the image's root profile.
+      - root-home:/root
+      - workspace:/workspace
+    restart: "no"
+    stop_grace_period: 30s
+
+volumes:
+  root-home:
+  workspace:
