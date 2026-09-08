@@ -1,0 +1,212 @@
+{
+  "status": "PASS",
+  "scope": "Fresh ACS template acceptance with representative software workflows",
+  "template_registration": {
+    "observed_date": "2026-09-08",
+    "method": "Authenticated ACS console create, then independent object YAML readback",
+    "cluster_id": "ccb819db22409474093464b59a12858ee",
+    "cluster_name": "sandbox-manager-d6d6",
+    "region": "cn-beijing",
+    "api_version": "agents.kruise.io/v1alpha1",
+    "kind": "SandboxSet",
+    "namespace": "default",
+    "name": "free-desktop-ubuntu",
+    "uid": "a5b37cc8-e9ce-4441-8220-aef8c47f909c",
+    "creation_timestamp": "2026-09-08T07:22:42Z",
+    "generation": 1,
+    "resource_version": "12161710",
+    "observed_generation": 1,
+    "current_revision": "free-desktop-ubuntu-78b88bb8d8",
+    "replicas": 0,
+    "available_replicas": 0,
+    "image": "agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+    "runtime": "agent-runtime",
+    "run_as_user": 0,
+    "run_as_group": 0,
+    "cpu": "4",
+    "memory": "8Gi",
+    "ephemeral_storage_request": "60Gi",
+    "shm": "2Gi",
+    "entrypoint_override": false,
+    "spec_readback": "Matches sandboxset.yaml plus API-defaulted fields",
+    "validation": {
+      "yaml_parse": "passed",
+      "installed_crd_review": "passed",
+      "independent_review": "passed",
+      "standalone_server_dry_run": "not_run: local, DSW and managed Workbench have no kubectl current context",
+      "actual_api_create_admission": "passed",
+      "controller_observed_generation": "passed",
+      "fresh_runtime": "passed: final same-lease acceptance"
+    }
+  },
+  "final_run_id": "fd-20260908-8fd29c1b470e",
+  "sandbox_id": "default--free-desktop-ubuntu-bz5ns",
+  "started_utc": "2026-09-08T12:33:32.490667+00:00",
+  "finished_runtime_utc": "2026-09-08T12:35:12.246050+00:00",
+  "sdk_version": "2.24.0",
+  "create_seconds": 17.314,
+  "checks": {
+    "identity": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "create_workdir": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "file_hash": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "files_roundtrip": {
+      "status": "PASS",
+      "sha256": "c396e7b87de0b3092af7bdf86ed9b9009f89331347cb640810b21a4b721ad8ad",
+      "size_bytes": 56
+    },
+    "desktop_health": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "libreoffice": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "chrome": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "spyder": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "post_smoke_health": {
+      "status": "PASS",
+      "exit_code": 0
+    }
+  },
+  "pod_readback": {
+    "source": "Independent authenticated ACS console Pod YAML; only public identity and status fields retained",
+    "run_id": "fd-20260908-8fd29c1b470e",
+    "cluster_id": "ccb819db22409474093464b59a12858ee",
+    "namespace": "default",
+    "pod_name": "free-desktop-ubuntu-bz5ns",
+    "pod_uid": "61915a3f-8d52-4391-9959-2bd4f08a8fe8",
+    "sandbox_owner_name": "free-desktop-ubuntu-bz5ns",
+    "sandbox_owner_uid": "ec60cedd-1359-49ad-9cc3-b29ca64ffb96",
+    "ownership_label": "free-desktop.acs/verification-run=fd-20260908-8fd29c1b470e",
+    "creation_timestamp": "2026-09-08T12:33:32Z",
+    "container_started_at": "2026-09-08T12:33:40Z",
+    "ready_at": "2026-09-08T12:33:49Z",
+    "phase": "Running",
+    "ready": true,
+    "containers_ready": true,
+    "restart_count": 0,
+    "image_id": "agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+    "runtime_image_id": "registry-cn-beijing-vpc.ack.aliyuncs.com/acs/agent-runtime@sha256:974a6cc11ca6d1ed33578bb726977ffdfc6f469008c6493631f938cac1b59639",
+    "uid": 0,
+    "gid": 0,
+    "allocated_cpu": "4",
+    "allocated_memory": "8Gi",
+    "allocated_ephemeral_storage": "60Gi",
+    "mount_paths": [
+      "/dev/shm",
+      "/mnt/envd",
+      "/var/opt/sandbox/agent-token"
+    ],
+    "conclusion": "The exact final validation lease runs the pinned release as root and is ready with zero restarts"
+  },
+  "visual_inspection": {
+    "status": "PASS",
+    "reviewers": 2,
+    "desktop.png": "LibreOffice Writer shows the acceptance text in FreeDesktopSmoke.odt; normal first-launch Tip of the Day dialog remains visible.",
+    "spyder.png": "Editor shows the expected Python example; the actual IPython console visibly prints FREE_DESKTOP_KERNEL_42."
+  },
+  "cleanup": {
+    "status": "PASS",
+    "sdk_delete_status": 204,
+    "following_sdk_get_status": 404,
+    "owned_route_closed": true,
+    "helper_process_exited": true,
+    "independent_console_readback": [
+      {
+        "kind": "Pod",
+        "namespace_scope": "all",
+        "name_filter": "free-desktop-ubuntu",
+        "result": "no data"
+      },
+      {
+        "kind": "Pod",
+        "namespace_scope": "all",
+        "name_filter": "",
+        "label_selector": "free-desktop.acs/verification-run=fd-20260908-8fd29c1b470e",
+        "result": "no data"
+      },
+      {
+        "kind": "Sandbox",
+        "namespace_scope": "all",
+        "name_filter": "free-desktop-ubuntu",
+        "result": "no data"
+      }
+    ],
+    "retained_template_uid": "a5b37cc8-e9ce-4441-8220-aef8c47f909c",
+    "retained_template_generation": 1,
+    "retained_template_observed_generation": 1,
+    "retained_template_replicas": 0,
+    "retained_template_available_replicas": 0,
+    "retained_template_current_revision": "free-desktop-ubuntu-78b88bb8d8",
+    "note": "Provider 404 preceded Pod termination; final console absence was checked after termination."
+  },
+  "artifacts": {
+    "desktop.png": {
+      "size_bytes": 99275,
+      "sha256": "ae7e503296eab17dd4b758f38833673b5de7c8a528d7282a56d3844b5740d2b5"
+    },
+    "desktop.odt": {
+      "size_bytes": 9279,
+      "sha256": "67223a98996aaba5a433bc46140620066f53d819ebe8cbb4aa106da050f4bb33"
+    },
+    "chrome-result.json": {
+      "size_bytes": 794,
+      "sha256": "8c5419683b7fd553cb19d7a023ce33e78d2e3cdb2e719cdf95f1297a1ec9007b"
+    },
+    "chrome-dom.html": {
+      "size_bytes": 132,
+      "sha256": "b154b653e361c2fe9d53d2d7f2071fe1dc27cd393ec66933e9a5daff6153841e"
+    },
+    "spyder/result.json": {
+      "size_bytes": 737,
+      "sha256": "5bacb400cbbaddb43c4753f29684afe3a20329eb5e330756c6b2d3085a5bdaf9"
+    },
+    "spyder/spyder.png": {
+      "size_bytes": 129476,
+      "sha256": "b9f69c214fcc9ffa2bad99ed4f1744b8220866583719a1c3e6f359f40343ba05"
+    }
+  },
+  "original_runtime_report_sha256": "193faf5c0f67e7863dd4baef2c7ca34e87c0e1cdbaf7895236a80785fc677a98",
+  "attempt_history": [
+    {
+      "run_id": "fd-20260908-c77a4e81b602",
+      "outcome": "FAIL before ID return; JSONDecodeError after about 601 seconds; root cause unknown; independent absence verified"
+    },
+    {
+      "run_id": "fd-20260908-b59f8040e213",
+      "outcome": "Runtime and LibreOffice PASS; helper rejected bytearray image response; helper fixed and seven regressions passed; SDK deletion and Pod absence verified"
+    },
+    {
+      "run_id": "fd-20260908-8fd29c1b470e",
+      "outcome": "All checks, independent image identity, visual review and cleanup PASS"
+    }
+  ],
+  "not_run": [
+    "Every installed application GUI workflow",
+    "Full benchmark",
+    "Consumer MCP deployment",
+    "Unity license activation"
+  ],
+  "no_global_changes": [
+    "Existing templates",
+    "Consumer checkout or virtual environment",
+    "Shared dotenv",
+    "Cluster IAM or network settings"
+  ]
+}

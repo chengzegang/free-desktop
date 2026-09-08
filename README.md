@@ -51,6 +51,7 @@ docker compose up -d --no-build
 
 两地仓库地址、标签、digest 和验收结果见 [发布记录](docs/release-validation.md)。
 在 `innovator-cpu-only` 上使用现有 Docker 的命令见 [DSW 使用说明](docs/dsw-validation.md)。
+已注册的 `free-desktop-ubuntu` 模板及 SDK 调用配置见 [ACS 使用说明](docs/acs-template.md)。
 
 ## 软件源
 

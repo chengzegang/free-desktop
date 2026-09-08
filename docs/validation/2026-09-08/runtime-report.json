@@ -1,0 +1,396 @@
+{
+  "status": "PASS_PENDING_VISUAL_AND_CLUSTER_READBACK",
+  "started_utc": "2026-09-08T12:33:32.490667+00:00",
+  "run_id": "fd-20260908-8fd29c1b470e",
+  "template": "free-desktop-ubuntu",
+  "expected_image": "agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+  "source_revision": "7cb72c9a78609b0a24874753fc800105e95a6d08",
+  "image_version": "ubuntu24.04-amd64-20260907-7cb72c9-dsw-native-r5",
+  "client": {
+    "e2b_version": "2.24.0",
+    "python_version": "3.14.4",
+    "adapter": "task_scoped_legacy_sdk_with_existing_restricted_route",
+    "route_source_sha256": "db1efeb3ea5f4ca75d91bc84eeb61493a880bbeb588c81315b46ec473bdb9c1e",
+    "ca_configured": true,
+    "route_count": 2,
+    "consumer_mcp_bootstrap": "not_requested_or_executed"
+  },
+  "create_metadata": {
+    "cua.owner": "computer-use-agent",
+    "cua.run_id": "fd-20260908-8fd29c1b470e",
+    "cua.task_id": "free-desktop-template-acceptance",
+    "cua.allocation_id": "fd-20260908-8fd29c1b470e",
+    "e2b.agents.kruise.io/create-on-no-stock": "true",
+    "e2b.agents.kruise.io/skip-init-runtime": "false",
+    "e2b.agents.kruise.io/claim-timeout-seconds": "900",
+    "e2b.agents.kruise.io/wait-ready-timeout-seconds": "900",
+    "e2b.agents.kruise.io/reserve-failed-sandbox": "false",
+    "label:free-desktop.acs/verification-run": "fd-20260908-8fd29c1b470e"
+  },
+  "create_environment": {
+    "PATH": "/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games",
+    "APT_MIRROR": "https://mirrors.tuna.tsinghua.edu.cn/ubuntu/",
+    "APT_SECURITY_MIRROR": "https://security.ubuntu.com/ubuntu/",
+    "NPM_REGISTRY": "https://mirrors.huaweicloud.com/repository/npm/",
+    "NPM_CONFIG_USERCONFIG": "/root/.npmrc",
+    "PIP_INDEX_URL": "https://repo.huaweicloud.com/repository/pypi/simple/",
+    "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "TZ": "Asia/Shanghai",
+    "HOME": "/root",
+    "USER": "root",
+    "DISPLAY": ":0",
+    "XDG_RUNTIME_DIR": "/run/user/0",
+    "LIBGL_ALWAYS_SOFTWARE": "1",
+    "RUSTUP_HOME": "/opt/rustup",
+    "CARGO_HOME": "/opt/cargo",
+    "RUSTUP_DIST_SERVER": "https://mirrors.ustc.edu.cn/rust-static",
+    "RUSTUP_UPDATE_ROOT": "https://mirrors.huaweicloud.com/rustup/rustup",
+    "DESKTOP_ASSET_MANIFEST": "/opt/free-desktop/config/desktop-assets.json",
+    "ENABLE_WEB_APPS": "0",
+    "WEB_BIND_ADDRESS": "127.0.0.1",
+    "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/0/bus",
+    "PULSE_SERVER": "unix:/run/user/0/pulse/native",
+    "XDG_CURRENT_DESKTOP": "XFCE"
+  },
+  "per_command_env_overrides": false,
+  "sandbox_id": "default--free-desktop-ubuntu-bz5ns",
+  "checks": {
+    "identity": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "create_workdir": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "file_hash": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "files_roundtrip": {
+      "status": "PASS",
+      "sha256": "c396e7b87de0b3092af7bdf86ed9b9009f89331347cb640810b21a4b721ad8ad",
+      "size_bytes": 56
+    },
+    "desktop_health": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "libreoffice": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "chrome": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "spyder": {
+      "status": "PASS",
+      "exit_code": 0
+    },
+    "post_smoke_health": {
+      "status": "PASS",
+      "exit_code": 0
+    }
+  },
+  "artifacts": {
+    "desktop.png": {
+      "size_bytes": 99275,
+      "sha256": "ae7e503296eab17dd4b758f38833673b5de7c8a528d7282a56d3844b5740d2b5"
+    },
+    "desktop.odt": {
+      "size_bytes": 9279,
+      "sha256": "67223a98996aaba5a433bc46140620066f53d819ebe8cbb4aa106da050f4bb33"
+    },
+    "chrome-result.json": {
+      "size_bytes": 794,
+      "sha256": "8c5419683b7fd553cb19d7a023ce33e78d2e3cdb2e719cdf95f1297a1ec9007b"
+    },
+    "chrome-dom.html": {
+      "size_bytes": 132,
+      "sha256": "b154b653e361c2fe9d53d2d7f2071fe1dc27cd393ec66933e9a5daff6153841e"
+    },
+    "spyder/result.json": {
+      "size_bytes": 737,
+      "sha256": "5bacb400cbbaddb43c4753f29684afe3a20329eb5e330756c6b2d3085a5bdaf9"
+    },
+    "spyder/spyder.png": {
+      "size_bytes": 129476,
+      "sha256": "b9f69c214fcc9ffa2bad99ed4f1744b8220866583719a1c3e6f359f40343ba05"
+    }
+  },
+  "cleanup": {
+    "provider_absence_confirmed": true,
+    "sandbox_and_pod_readback": "PENDING_INDEPENDENT_UI_READBACK",
+    "owned_route_closed": true
+  },
+  "pod_image_id": "PENDING_INDEPENDENT_UI_READBACK",
+  "visual_inspection": "PENDING",
+  "errors": [],
+  "cluster_locator": {
+    "namespace": "default",
+    "sandbox_name": "free-desktop-ubuntu-bz5ns",
+    "pod_name": "free-desktop-ubuntu-bz5ns",
+    "uid_verified": false
+  },
+  "allocated_utc": "2026-09-08T12:33:50.026548+00:00",
+  "identity": {
+    "uid": 0,
+    "gid": 0,
+    "environment": {
+      "PATH": "/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games",
+      "APT_MIRROR": "https://mirrors.tuna.tsinghua.edu.cn/ubuntu/",
+      "APT_SECURITY_MIRROR": "https://security.ubuntu.com/ubuntu/",
+      "NPM_REGISTRY": "https://mirrors.huaweicloud.com/repository/npm/",
+      "NPM_CONFIG_USERCONFIG": "/root/.npmrc",
+      "PIP_INDEX_URL": "https://repo.huaweicloud.com/repository/pypi/simple/",
+      "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "TZ": "Asia/Shanghai",
+      "HOME": "/root",
+      "USER": "root",
+      "DISPLAY": ":0",
+      "XDG_RUNTIME_DIR": "/run/user/0",
+      "LIBGL_ALWAYS_SOFTWARE": "1",
+      "RUSTUP_HOME": "/opt/rustup",
+      "CARGO_HOME": "/opt/cargo",
+      "RUSTUP_DIST_SERVER": "https://mirrors.ustc.edu.cn/rust-static",
+      "RUSTUP_UPDATE_ROOT": "https://mirrors.huaweicloud.com/rustup/rustup",
+      "DESKTOP_ASSET_MANIFEST": "/opt/free-desktop/config/desktop-assets.json",
+      "ENABLE_WEB_APPS": "0",
+      "WEB_BIND_ADDRESS": "127.0.0.1",
+      "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/0/bus",
+      "PULSE_SERVER": "unix:/run/user/0/pulse/native",
+      "XDG_CURRENT_DESKTOP": "XFCE"
+    },
+    "tools": {
+      "python3": "/usr/bin/python3",
+      "rustc": "/opt/cargo/bin/rustc",
+      "node": "/usr/local/bin/node",
+      "npm": "/usr/local/bin/npm",
+      "google-chrome": "/usr/local/bin/google-chrome",
+      "libreoffice": "/usr/bin/libreoffice",
+      "spyder": "/usr/local/bin/spyder"
+    },
+    "release_file_sha256": {
+      "/usr/local/bin/start-desktop.sh": "b176b8dff15903f25b35398b4aa503b9252fdcc3ed01cb05d7cc275e243eaf9c",
+      "/usr/local/bin/healthcheck.sh": "d57a91216bbd84b356fc9a046b42365c97207f63ff34b015bf46b2654ed47d4d",
+      "/usr/local/bin/desktop-smoke.sh": "ab969fe33ad06aae50ca36845e656a6887ac9ea8ac99f8bc85231eda4f459641",
+      "/usr/local/share/free-desktop/spyder-smoke.py": "920fbb1cca708a6fd847b8a341988dfc303dbf68fb375ee9ddf91f12fea840ba",
+      "/etc/supervisor/free-desktop.conf": "bebb041760d24cc870ed957775d55d7cae9dade9bcc8ec90af650f07510c3d48",
+      "/opt/stirling-pdf/LICENSE": "83f17278418dfb4d4bb61aff58131180217ccb5143ed51b04d7b6f7b88a691dc"
+    },
+    "shm_bytes": 2147483648,
+    "root_disk_bytes": {
+      "total": 63073726464,
+      "used": 34320384,
+      "free": 59802243072
+    },
+    "agent_runtime_49983": true,
+    "xfce_pids": [
+      "75"
+    ]
+  },
+  "chrome": {
+    "status": "PASS",
+    "uid": 0,
+    "fixture_marker": "FREE_DESKTOP_ACS_CHROME_LOCAL",
+    "command": [
+      "/usr/local/bin/google-chrome",
+      "--headless",
+      "--disable-gpu",
+      "--no-first-run",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--disable-sync",
+      "--disable-extensions",
+      "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost",
+      "--user-data-dir=/tmp/free-desktop-chrome-bqejgknh/profile",
+      "--dump-dom",
+      "file:///tmp/free-desktop-chrome-bqejgknh/fixture.html"
+    ],
+    "returncode": 0,
+    "timed_out": false,
+    "marker_in_dom": true,
+    "cleanup_target_pids": [
+      456,
+      462,
+      463,
+      472,
+      473,
+      493,
+      507,
+      516,
+      530,
+      537,
+      538,
+      563,
+      572,
+      587,
+      598
+    ],
+    "elapsed_seconds": 2.46
+  },
+  "spyder": {
+    "status": "PASS",
+    "qt_timer_ticks": 4,
+    "screenshot_saved": true,
+    "uid": 0,
+    "editor_text_matches": true,
+    "filename": "/workspace/free-desktop-acceptance-fd-20260908-8fd29c1b470e/spyder/example.py",
+    "request_id": "73d6154f-21d7de73e5b77153545c9565_615_86",
+    "reply_status": "ok",
+    "console_text": "Python 3.12.3 (main, Jul 15 2026, 23:46:41) [GCC 13.3.0]\nType \"copyright\", \"credits\" or \"license\" for more information.\n\nIPython 8.20.0 -- An enhanced Interactive Python.\n\nIn [1]: print(\"FREE_DESKTOP_KERNEL_\" + str(6 * 7))\nFREE_DESKTOP_KERNEL_42\n\nIn [2]: ",
+    "elapsed_seconds": 9.24,
+    "cleanup_target_pids": [
+      615,
+      636,
+      637,
+      650,
+      675,
+      676,
+      697,
+      700,
+      717,
+      718
+    ]
+  },
+  "finished_utc": "2026-09-08T12:35:12.246050+00:00",
+  "http_observations": [
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "POST",
+      "endpoint_category": "sandbox_api",
+      "started_utc": "2026-09-08T12:33:32.712523+00:00",
+      "http_status": 201,
+      "content_type": "application/json",
+      "body_bytes": 816,
+      "body_category": "json-like",
+      "elapsed_seconds": 17.314
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "POST",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:34:50.377096+00:00",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "body_bytes": 117,
+      "body_category": "json-like",
+      "elapsed_seconds": 0.064
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "GET",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:34:50.441119+00:00",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "body_bytes": 56,
+      "body_category": "other-nonempty",
+      "elapsed_seconds": 0.016
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "GET",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:34:58.129810+00:00",
+      "http_status": 200,
+      "content_type": "image/png",
+      "body_bytes": 99275,
+      "body_category": "other-nonempty",
+      "elapsed_seconds": 0.04
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "GET",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:34:58.176500+00:00",
+      "http_status": 200,
+      "content_type": "application/vnd.oasis.opendocument.text",
+      "body_bytes": 9279,
+      "body_category": "other-nonempty",
+      "elapsed_seconds": 0.014
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "POST",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:34:58.196060+00:00",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "body_bytes": 127,
+      "body_category": "json-like",
+      "elapsed_seconds": 0.023
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "GET",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:35:00.796782+00:00",
+      "http_status": 200,
+      "content_type": "application/json",
+      "body_bytes": 794,
+      "body_category": "json-like",
+      "elapsed_seconds": 0.014
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "GET",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:35:00.815872+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "body_bytes": 132,
+      "body_category": "html-like",
+      "elapsed_seconds": 0.014
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "GET",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:35:10.198250+00:00",
+      "http_status": 200,
+      "content_type": "application/json",
+      "body_bytes": 737,
+      "body_category": "json-like",
+      "elapsed_seconds": 0.014
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "GET",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:35:10.216935+00:00",
+      "http_status": 200,
+      "content_type": "image/png",
+      "body_bytes": 129476,
+      "body_category": "other-nonempty",
+      "elapsed_seconds": 0.189
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "DELETE",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:35:11.150857+00:00",
+      "http_status": 204,
+      "content_type": "missing-or-nonstandard",
+      "body_bytes": 0,
+      "body_category": "empty",
+      "elapsed_seconds": 0.114
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "GET",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-08T12:35:11.264986+00:00",
+      "http_status": 404,
+      "content_type": "application/json",
+      "body_bytes": 183,
+      "body_category": "json-like",
+      "elapsed_seconds": 0.015
+    }
+  ]
+}

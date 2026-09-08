@@ -1,0 +1,80 @@
+# Ubuntu desktop release verified on native amd64 DSW and replicated to Beijing.
+# This creates an independent template; it does not change existing desktop sets.
+apiVersion: agents.kruise.io/v1alpha1
+kind: SandboxSet
+metadata:
+  name: free-desktop-ubuntu
+  namespace: default
+  labels:
+    app.kubernetes.io/name: free-desktop-ubuntu
+    app.kubernetes.io/managed-by: codex-free-desktop-20260908
+spec:
+  # Maintain no idle capacity. SDK callers explicitly enable cold creation.
+  replicas: 0
+  persistentContents:
+    - filesystem
+  runtimes:
+    - name: agent-runtime
+  template:
+    metadata:
+      annotations:
+        alibabacloud.com/cpu-vendors: intel,amd
+        # Match the working desktop set: cold expansion bypasses image cache.
+        ops.alibabacloud.com/update-with-image-cache: "true"
+      labels:
+        alibabacloud.com/acs: "true"
+        alibabacloud.com/compute-class: agent-sandbox
+        app.kubernetes.io/name: free-desktop-ubuntu
+        app.kubernetes.io/managed-by: codex-free-desktop-20260908
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: acr-credential-secret-aggregation
+      containers:
+        - name: sandbox
+          image: agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670
+          imagePullPolicy: IfNotPresent
+          # Preserve image ENTRYPOINT/CMD: tini -> start-desktop.sh -> supervisor.
+          # Image ENV sets root, display and mirrors; SDK command ENV is separate.
+          resources:
+            requests:
+              cpu: "4"
+              memory: 8Gi
+              # Image unpacked size is about 28 GiB; allow writable data and logs.
+              ephemeral-storage: 60Gi
+            limits:
+              cpu: "4"
+              memory: 8Gi
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+          volumeMounts:
+            - name: desktop-shm
+              mountPath: /dev/shm
+          # Require both the real desktop services and the injected command API.
+          startupProbe:
+            exec:
+              command:
+                - /bin/bash
+                - -ec
+                - /usr/local/bin/healthcheck.sh && timeout 2 bash -c 'exec 3<>/dev/tcp/127.0.0.1/49983'
+            periodSeconds: 10
+            timeoutSeconds: 40
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command:
+                - /bin/bash
+                - -ec
+                - /usr/local/bin/healthcheck.sh && timeout 2 bash -c 'exec 3<>/dev/tcp/127.0.0.1/49983'
+            periodSeconds: 30
+            timeoutSeconds: 40
+            failureThreshold: 3
+      volumes:
+        # tmpfs usage counts towards the 8 GiB memory limit.
+        - name: desktop-shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 2Gi
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 90

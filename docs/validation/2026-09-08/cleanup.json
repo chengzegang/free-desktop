@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "sdk_delete_status": 204,
+  "following_sdk_get_status": 404,
+  "owned_route_closed": true,
+  "helper_process_exited": true,
+  "independent_console_readback": [
+    {
+      "kind": "Pod",
+      "namespace_scope": "all",
+      "name_filter": "free-desktop-ubuntu",
+      "result": "no data"
+    },
+    {
+      "kind": "Pod",
+      "namespace_scope": "all",
+      "name_filter": "",
+      "label_selector": "free-desktop.acs/verification-run=fd-20260908-8fd29c1b470e",
+      "result": "no data"
+    },
+    {
+      "kind": "Sandbox",
+      "namespace_scope": "all",
+      "name_filter": "free-desktop-ubuntu",
+      "result": "no data"
+    }
+  ],
+  "retained_template_uid": "a5b37cc8-e9ce-4441-8220-aef8c47f909c",
+  "retained_template_generation": 1,
+  "retained_template_observed_generation": 1,
+  "retained_template_replicas": 0,
+  "retained_template_available_replicas": 0,
+  "retained_template_current_revision": "free-desktop-ubuntu-78b88bb8d8",
+  "note": "Provider 404 preceded Pod termination; final console absence was checked after termination."
+}
