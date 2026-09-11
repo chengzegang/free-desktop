@@ -1,0 +1,176 @@
+{
+  "run_id": "fd-cachefalse-20260911-7abde1892930",
+  "configuration_change": {
+    "date": "2026-09-11",
+    "cluster_id": "ccb819db22409474093464b59a12858ee",
+    "namespace": "default",
+    "template": "free-desktop-ubuntu",
+    "uid": "a5b37cc8-e9ce-4441-8220-aef8c47f909c",
+    "change": {
+      "path": "spec.template.metadata.annotations.ops.alibabacloud.com/update-with-image-cache",
+      "before": "true",
+      "after": "false",
+      "raw_spec_comparison": "equal_after_only_this_replacement",
+      "before_generation": 2,
+      "after_generation": 3,
+      "after_observed_generation": 3,
+      "after_resource_version": "14839783",
+      "after_revision": "free-desktop-ubuntu-6877b5d7c4",
+      "ephemeral_storage": "256Gi",
+      "replicas": 0,
+      "image_digest": "sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670"
+    },
+    "pre_change_cache_inventory": {
+      "VMTemplateBuilder": "all namespaces, no name filter, no objects shown",
+      "ACS_ImageCache": "Beijing region list limited to first 5000; name filter free-desktop returned zero",
+      "limitation": "Name query does not prove absence of a matching image under a generated cache name. No existing cache was changed or deleted."
+    },
+    "hypothesis": "Use the documented cache timing for initial creation of the full desktop image.",
+    "runtime_result": "PASS_ONE_OWNED_FRESH_ALLOCATION"
+  },
+  "status": "PASS",
+  "create_calls": 1,
+  "http_create_seconds": 39.458,
+  "pod": {
+    "name": "free-desktop-ubuntu-29pzb",
+    "namespace": "default",
+    "uid": "338e1118-7e1c-4ea6-b42c-c36fb932d73e",
+    "resource_version": "14840535",
+    "sandbox_uid": "fe7600b5-c495-47ad-a5fe-58840a0c2c6b",
+    "created_utc": "2026-09-11T12:44:58Z",
+    "node": "virtual-kubelet-cn-beijing-i",
+    "ip": "172.16.143.6",
+    "phase": "Running",
+    "ready": true,
+    "containers_ready": true,
+    "ready_transition_utc": "2026-09-11T12:45:37Z",
+    "container_has_sufficient_disk": true,
+    "disk_condition_transition_utc": "2026-09-11T12:45:17Z",
+    "actual_ephemeral_storage": "256Gi",
+    "requested_ephemeral_storage": "256Gi",
+    "image": "agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+    "image_id": "agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+    "restart_count": 0,
+    "uid_in_container": 0,
+    "gid_in_container": 0,
+    "matched_image_caches_annotation_present": false,
+    "readback_source": "independent ACS core/v1 Pod YAML via console; secret annotations excluded"
+  },
+  "events": [
+    {
+      "name": "free-desktop-ubuntu-29pzb.18d444e408e8e4df",
+      "time_utc": "2026-09-11T12:44:58Z",
+      "reason": "SandboxPending",
+      "message": "Start sandbox"
+    },
+    {
+      "name": "free-desktop-ubuntu-29pzb.18d444e94007bf99",
+      "time_utc": "2026-09-11T12:45:20Z",
+      "reason": "Pulled",
+      "message": "Pulled 2 images: registry-cn-beijing-vpc.ack.aliyuncs.com/acs/agent-runtime:v0.0.9, agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670"
+    },
+    {
+      "name": "free-desktop-ubuntu-29pzb.18d444e9ce401cb5",
+      "time_utc": "2026-09-11T12:45:22Z",
+      "reason": "Started",
+      "message": "Started container sandbox"
+    },
+    {
+      "name": "free-desktop-ubuntu-29pzb.18d444e9e2c5c907",
+      "time_utc": "2026-09-11T12:45:23Z",
+      "reason": "SandboxRunning",
+      "message": "Sandbox started"
+    },
+    {
+      "name": "free-desktop-ubuntu-29pzb.18d444f7ed5f0b0d",
+      "time_utc": "2026-09-11T12:46:23Z",
+      "reason": "SandboxTerminating",
+      "message": "Sandbox deletion is in progress from phase Running"
+    }
+  ],
+  "runtime_checks": {
+    "identity": {
+      "uid": 0,
+      "gid": 0,
+      "hostname": "free-desktop-ubuntu-29pzb",
+      "filesystems": [
+        {
+          "path": "/",
+          "total_bytes": 269410701312,
+          "free_bytes": 269376376832,
+          "available_bytes": 255616544768,
+          "inodes_total": 16777216,
+          "inodes_free": 16777024,
+          "inodes_available": 16777024
+        },
+        {
+          "path": "/workspace",
+          "total_bytes": 269410701312,
+          "free_bytes": 269376376832,
+          "available_bytes": 255616544768,
+          "inodes_total": 16777216,
+          "inodes_free": 16777024,
+          "inodes_available": 16777024
+        },
+        {
+          "path": "/dev/shm",
+          "total_bytes": 2147483648,
+          "free_bytes": 2147483648,
+          "available_bytes": 2147483648,
+          "inodes_total": 1229631,
+          "inodes_free": 1229630,
+          "inodes_available": 1229630
+        }
+      ],
+      "os_release": "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.4 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n"
+    },
+    "filesystem_measurement_scope": "container-visible filesystems; not containerd image-store capacity",
+    "health": {
+      "exit_code": 0
+    }
+  },
+  "client_comparison": {
+    "same_e2b_version": "2.24.0",
+    "same_python_version": "3.14.4",
+    "same_route_source_sha256": "db1efeb3ea5f4ca75d91bc84eeb61493a880bbeb588c81315b46ec473bdb9c1e",
+    "same_claim_and_readiness_timeout_seconds": 550,
+    "same_request_timeout_seconds": 590,
+    "same_outer_create_deadline_seconds": 600,
+    "same_cloud_ttl_seconds": 900,
+    "different_success_hold_seconds": "90 previously, 45 now; only applies after allocation and health succeed",
+    "causal_boundary": "The SDK and timeout settings match the earlier 256Gi failed probe. A different new Pod and provider execution location can still confound causal attribution. This success alone does not measure image-store capacity or prove a general cache implementation defect."
+  },
+  "cleanup": {
+    "sdk_delete_status": 204,
+    "sdk_exact_id_get_statuses": [
+      404,
+      404
+    ],
+    "route_closed": true,
+    "remote_process_absent": true,
+    "cluster_absence_confirmed": true,
+    "sandbox_absence": {
+      "utc_minute": "2026-09-11T12:48Z",
+      "scope": "all namespaces, exact name free-desktop-ubuntu-29pzb",
+      "source": "fresh ACS Sandbox resource list"
+    },
+    "pod_absence": {
+      "utc_minute": "2026-09-11T12:49Z",
+      "scope": "all namespaces, free-desktop-ubuntu prefix (includes exact owned Pod)",
+      "source": "fresh ACS core/v1 Pod resource list"
+    }
+  },
+  "scope": "One successful fresh allocation after the cache-timing change; not an uncached full-download guarantee or full application/benchmark validation.",
+  "root_cause_boundary": "Earlier ENOSPC directly observed during containerd unpack. Internal filesystem blocks, inodes, quota and cache identity remain unmeasured; this successful comparison does not prove which private ACS mechanism caused the earlier failure.",
+  "final_template_readback": {
+    "utc_minute": "2026-09-11T12:49Z",
+    "generation": 3,
+    "observed_generation": 3,
+    "resource_version": "14839783",
+    "revision": "free-desktop-ubuntu-6877b5d7c4",
+    "replicas": 0,
+    "available_replicas": 0,
+    "ephemeral_storage": "256Gi",
+    "update_with_image_cache": "false"
+  }
+}

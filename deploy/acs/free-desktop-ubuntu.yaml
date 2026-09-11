@@ -19,8 +19,9 @@ spec:
     metadata:
       annotations:
         alibabacloud.com/cpu-vendors: intel,amd
-        # Match the working desktop set: cold expansion bypasses image cache.
-        ops.alibabacloud.com/update-with-image-cache: "true"
+        # Use cache during initial expansion of this complete desktop image;
+        # true reserves cache for a subsequent in-place image replacement.
+        ops.alibabacloud.com/update-with-image-cache: "false"
       labels:
         alibabacloud.com/acs: "true"
         alibabacloud.com/compute-class: agent-sandbox

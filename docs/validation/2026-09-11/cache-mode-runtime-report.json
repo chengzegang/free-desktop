@@ -1,0 +1,139 @@
+{
+  "run_id": "fd-cachefalse-20260911-7abde1892930",
+  "started_utc": "2026-09-11T12:44:57.824433+00:00",
+  "status": "PASS_PENDING_CLUSTER_READBACK",
+  "template": "free-desktop-ubuntu",
+  "expected_template_generation": 3,
+  "expected_ephemeral_storage": "256Gi",
+  "expected_image": "agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+  "cluster_configuration_readback": "pending_independent_verification",
+  "cloud_ttl_seconds": 900,
+  "claim_timeout_seconds": 550,
+  "request_timeout_seconds": 590,
+  "create_deadline_seconds": 600,
+  "success_hold_seconds": 45,
+  "client": {
+    "e2b_version": "2.24.0",
+    "python_version": "3.14.4",
+    "adapter": "task_scoped_legacy_sdk_with_existing_restricted_route",
+    "route_source_sha256": "db1efeb3ea5f4ca75d91bc84eeb61493a880bbeb588c81315b46ec473bdb9c1e",
+    "ca_configured": true,
+    "route_count": 2,
+    "consumer_mcp_bootstrap": "not_requested_or_executed"
+  },
+  "metadata": {
+    "cua.owner": "computer-use-agent",
+    "cua.run_id": "fd-cachefalse-20260911-7abde1892930",
+    "cua.task_id": "free-desktop-cachefalse-validation",
+    "cua.allocation_id": "fd-cachefalse-20260911-7abde1892930",
+    "e2b.agents.kruise.io/create-on-no-stock": "true",
+    "e2b.agents.kruise.io/skip-init-runtime": "false",
+    "e2b.agents.kruise.io/claim-timeout-seconds": "550",
+    "e2b.agents.kruise.io/wait-ready-timeout-seconds": "550",
+    "e2b.agents.kruise.io/reserve-failed-sandbox": "false",
+    "label:free-desktop.acs/verification-run": "fd-cachefalse-20260911-7abde1892930"
+  },
+  "sandbox_id": "default--free-desktop-ubuntu-29pzb",
+  "checks": {
+    "identity": {
+      "uid": 0,
+      "gid": 0,
+      "hostname": "free-desktop-ubuntu-29pzb",
+      "filesystems": [
+        {
+          "path": "/",
+          "total_bytes": 269410701312,
+          "free_bytes": 269376376832,
+          "available_bytes": 255616544768,
+          "inodes_total": 16777216,
+          "inodes_free": 16777024,
+          "inodes_available": 16777024
+        },
+        {
+          "path": "/workspace",
+          "total_bytes": 269410701312,
+          "free_bytes": 269376376832,
+          "available_bytes": 255616544768,
+          "inodes_total": 16777216,
+          "inodes_free": 16777024,
+          "inodes_available": 16777024
+        },
+        {
+          "path": "/dev/shm",
+          "total_bytes": 2147483648,
+          "free_bytes": 2147483648,
+          "available_bytes": 2147483648,
+          "inodes_total": 1229631,
+          "inodes_free": 1229630,
+          "inodes_available": 1229630
+        }
+      ],
+      "os_release": "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.4 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n"
+    },
+    "filesystem_measurement_scope": "container-visible filesystems; not containerd image-store capacity",
+    "health": {
+      "exit_code": 0
+    }
+  },
+  "cleanup": {
+    "kubernetes_absence_confirmed": false,
+    "kubernetes_readback": "required_independent_verification",
+    "exact_id_results": [
+      {
+        "sandbox_id": "default--free-desktop-ubuntu-29pzb",
+        "provider_api_exact_id_absent": true
+      }
+    ],
+    "state": "requires_independent_cluster_readback",
+    "route_closed": true
+  },
+  "errors": [],
+  "allocated_utc": "2026-09-11T12:45:37.504091+00:00",
+  "http_observations": [
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "POST",
+      "endpoint_category": "sandbox_api",
+      "started_utc": "2026-09-11T12:44:58.045617+00:00",
+      "http_status": 201,
+      "content_type": "application/json",
+      "body_bytes": 853,
+      "body_category": "json-like",
+      "elapsed_seconds": 39.458
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "DELETE",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-11T12:46:23.494224+00:00",
+      "http_status": 204,
+      "content_type": "missing-or-nonstandard",
+      "body_bytes": 0,
+      "body_category": "empty",
+      "elapsed_seconds": 0.104
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "GET",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-11T12:46:23.598306+00:00",
+      "http_status": 404,
+      "content_type": "application/json",
+      "body_bytes": 183,
+      "body_category": "json-like",
+      "elapsed_seconds": 0.014
+    },
+    {
+      "event": "SDK_HTTP_DISPATCH",
+      "method": "GET",
+      "endpoint_category": "other_sdk_endpoint",
+      "started_utc": "2026-09-11T12:46:23.612134+00:00",
+      "http_status": 404,
+      "content_type": "application/json",
+      "body_bytes": 183,
+      "body_category": "json-like",
+      "elapsed_seconds": 0.013
+    }
+  ],
+  "finished_utc": "2026-09-11T12:46:24.592659+00:00"
+}

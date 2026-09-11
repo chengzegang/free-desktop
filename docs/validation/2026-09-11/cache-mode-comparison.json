@@ -1,0 +1,28 @@
+{
+  "date": "2026-09-11",
+  "cluster_id": "ccb819db22409474093464b59a12858ee",
+  "namespace": "default",
+  "template": "free-desktop-ubuntu",
+  "uid": "a5b37cc8-e9ce-4441-8220-aef8c47f909c",
+  "change": {
+    "path": "spec.template.metadata.annotations.ops.alibabacloud.com/update-with-image-cache",
+    "before": "true",
+    "after": "false",
+    "raw_spec_comparison": "equal_after_only_this_replacement",
+    "before_generation": 2,
+    "after_generation": 3,
+    "after_observed_generation": 3,
+    "after_resource_version": "14839783",
+    "after_revision": "free-desktop-ubuntu-6877b5d7c4",
+    "ephemeral_storage": "256Gi",
+    "replicas": 0,
+    "image_digest": "sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670"
+  },
+  "pre_change_cache_inventory": {
+    "VMTemplateBuilder": "all namespaces, no name filter, no objects shown",
+    "ACS_ImageCache": "Beijing region list limited to first 5000; name filter free-desktop returned zero",
+    "limitation": "Name query does not prove absence of a matching image under a generated cache name. No existing cache was changed or deleted."
+  },
+  "hypothesis": "Use the documented cache timing for initial creation of the full desktop image.",
+  "runtime_result": "PASS_ONE_OWNED_FRESH_ALLOCATION"
+}

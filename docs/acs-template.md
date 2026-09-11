@@ -20,6 +20,7 @@
 | `/dev/shm` | 2 GiB 内存卷，占用计入内存额度 |
 | Runtime | 现有 `agent-runtime` 注入 |
 | 预热副本 | 0，通过 SDK 按需冷启动 |
+| 缓存使用时机 | `update-with-image-cache: "false"`，初次扩容使用缓存，后续原地换镜像不使用 |
 | 桌面 | 保留镜像 ENTRYPOINT/CMD，启动 XFCE/noVNC |
 
 启动和就绪探针同时检查桌面健康与 envd 49983 端口。模板引用现有的
@@ -28,7 +29,7 @@
 
 2026-09-11 排查镜像解包失败期间，按用户要求将临时存储申请从 `60Gi` 调为
 `256Gi`。该值按 Kubernetes 的 GiB 单位设置；镜像、缓存注解、CPU 和内存保持
-原配置。控制台回读确认 generation / observedGeneration 为 2，当前 revision 为
+原配置。该次控制台回读确认 generation / observedGeneration 为 2，revision 为
 `free-desktop-ubuntu-9d8d85d55`。
 
 新实例 `free-desktop-ubuntu-knnt8` 已实际记录 `256Gi`，但 2026-09-11
@@ -36,11 +37,34 @@
 `ContainerHasSufficientDisk=False / ContainerHavePressure`。因此本次扩容未解决
 镜像解包问题。原两次失败和本次探针均为同一 digest、同一层/路径；本次错误发生在
 取消请求之前。平台内部 image store 的实际容量、inode 和配额尚未直接测量。
-本次未改变缓存配置或重建镜像。变更回执见
+该次容量复测未改变缓存配置或重建镜像。变更回执见
 [template-expansion.json](validation/2026-09-11/template-expansion.json)，
 复测证据见 [probe-pod-readback.json](validation/2026-09-11/probe-pod-readback.json)。
 已独立确认本次测试 Sandbox/Pod 删除、探针进程退出和路由关闭，
 [cleanup.json](validation/2026-09-11/cleanup.json) 保留清理结果。
+
+随后只将 `ops.alibabacloud.com/update-with-image-cache` 从 `"true"` 改为
+`"false"`，保留同一 digest、256Gi、CPU/内存、Runtime、启动命令和探针。
+当前控制台回读 generation / observedGeneration 为 3，resourceVersion 为
+`14839783`，revision 为 `free-desktop-ubuntu-6877b5d7c4`。
+按官方定义，`true` 用于原地更新镜像时使用缓存，初次扩容不使用；`false` 则在
+初次扩容时使用缓存。当前模板直接启动完整桌面镜像，因此采用 `false`。
+
+此模式下的单次对照实例 `default--free-desktop-ubuntu-29pzb` 于 2026-09-11
+20:45:37 CST 分配成功，创建 API 返回 201，耗时 39.458 秒。实际 Pod 的
+`Ready`、`ContainersReady` 和 `ContainerHasSufficientDisk` 均为 True，
+imageID 与上述发布 digest 一致，临时存储注解为 256Gi，重启次数为 0。
+SDK 实测 UID/GID 0、桌面健康检查退出码 0，并完成 DELETE 204 / 后续 GET 404。
+12:48–12:49 UTC 已通过控制台独立确认精确 Sandbox 和该模板全部 Pod 均不存在，
+探针进程退出、路由关闭；模板仍为 generation 3、256Gi、预热副本 0。
+最终汇总见 [cache-mode-validation.json](validation/2026-09-11/cache-mode-validation.json)，
+[原始运行报告](validation/2026-09-11/cache-mode-runtime-report.json) 保留脚本阶段状态；
+其中待集群回读字段由最终汇总补齐。
+
+这是一例缓存时机配置改变后成功分配的运行证据，不是多次可靠性验收。Pod 回读中
+没有 `image.alibabacloud.com/matched-image-caches` 字段，不能据此声称命中了某个
+镜像缓存，也不能声称 ACS 内部 ENOSPC 根因已查明。容器内可见根文件系统的
+可用空间和 inode 仅描述容器文件系统，不代表先前 containerd 解包路径的容量。
 
 ## SDK 调用要点
 
@@ -74,8 +98,9 @@ SDK `commands.run` 的环境与镜像主进程环境是不同的作用域。创�
 
 ## 验证边界
 
-以下运行验收均为 2026-09-08 的原始 `60Gi` 配置记录，不覆盖 2026-09-11 的
-`256Gi` 调整；历史 JSON 证据保持原样。
+以下详细软件工作流验收为 2026-09-08 的原始 `60Gi` 配置记录；2026-09-11 的
+`256Gi` / 缓存时机调整仅完成上文的一次启动、身份与健康检查对照，没有重新执行
+以下全部软件工作流。历史 JSON 证据保持原样。
 
 YAML 解析、现有 CRD 和 runtime 配置审阅、创建 API 校验及创建后回读已通过。
 本次环境没有已配置上下文的 kubectl，未执行独立的 `--dry-run=server`。
@@ -108,6 +133,7 @@ LibreOffice 文本→ODT→文本往返及真实窗口、Chrome 本地 HTML 渲�
 - [阿里云：增加临时存储空间大小](https://help.aliyun.com/zh/cs/user-guide/increase-temporary-storage-size)
 
 - [阿里云：创建 Agent Sandbox](https://help.aliyun.com/zh/cs/user-guide/create-an-agent-sandbox)
+- [阿里云：使用镜像缓存加速 ACS Pod 启动](https://help.aliyun.com/zh/cs/user-guide/accelerate-acs-pod-startup-using-image-caching)
 - [阿里云：Agent Sandbox 自动注入](https://help.aliyun.com/zh/cs/user-guide/configure-automatic-sidecar-injection-for-agent-sandbox)
 - [OpenKruise：Claim 环境变量](https://openkruise.io/kruiseagents/user-manuals/sandbox-claim#environment-variables)
 - [阿里云：修改 Pod 的共享内存大小](https://help.aliyun.com/zh/cs/user-guide/mount-an-emptydir-volume-to-modify-the-shm-size-of-a-pod)
