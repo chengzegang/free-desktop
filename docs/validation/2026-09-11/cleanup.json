@@ -1,0 +1,28 @@
+{
+  "source": "Independent live ACS console resource queries after provider termination",
+  "run_id": "fd-pull256-20260911-62dc4e719ba0",
+  "sandbox": {
+    "name": "free-desktop-ubuntu-knnt8",
+    "uid": "61a8a2f3-aaee-44aa-bed8-0bd222e132c2",
+    "all_namespace_exact_name_query": "absent"
+  },
+  "pod": {
+    "name": "free-desktop-ubuntu-knnt8",
+    "uid": "4ee2c07d-ff52-4885-8792-5d7bfe2686d4",
+    "all_namespace_free_desktop_prefix_query": "absent"
+  },
+  "template": {
+    "name": "free-desktop-ubuntu",
+    "generation": 2,
+    "observed_generation": 2,
+    "ephemeral_storage": "256Gi",
+    "replicas": 0,
+    "available_replicas": 0,
+    "spec_matches_only_requested_capacity_change": true
+  },
+  "remote_probe_process": "absent",
+  "remote_route": "closed",
+  "unrelated_resources_modified": false,
+  "observed_window_utc": "2026-09-11 12:26\u201312:27",
+  "recorded_at_utc": "2026-09-11T12:28:20.745095+00:00"
+}

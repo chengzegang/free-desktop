@@ -1,0 +1,30 @@
+{
+  "cluster_id": "ccb819db22409474093464b59a12858ee",
+  "namespace": "default",
+  "name": "free-desktop-ubuntu",
+  "uid": "a5b37cc8-e9ce-4441-8220-aef8c47f909c",
+  "user_request": "\u6a21\u7248\u6539\u6210256GB",
+  "kubernetes_quantity": "256Gi",
+  "before": {
+    "generation": 1,
+    "ephemeral_storage": "60Gi",
+    "resource_version": "12161710"
+  },
+  "after": {
+    "generation": 2,
+    "observed_generation": 2,
+    "ephemeral_storage": "256Gi",
+    "resource_version": "14821332",
+    "current_revision": "free-desktop-ubuntu-9d8d85d55",
+    "replicas": 0,
+    "available_replicas": 0
+  },
+  "updated_at": "2026-09-11T12:12:13Z",
+  "controller_observed_at": "2026-09-11T12:12:14Z",
+  "spec_unchanged_except_storage": true,
+  "image": "agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+  "cache_update_annotation": "true",
+  "cpu": "4",
+  "memory": "8Gi",
+  "fresh_runtime_result": "FAIL: same layer/path ENOSPC with actual 256Gi"
+}

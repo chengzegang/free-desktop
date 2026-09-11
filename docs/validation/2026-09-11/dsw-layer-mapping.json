@@ -1,0 +1,21 @@
+{
+  "observed_date": "2026-09-11",
+  "host": "innovator-cpu-only",
+  "inspection_mode": "existing Docker image metadata and saved published manifest only",
+  "image_config_digest": "sha256:dd818c8a524decfef1346a4ecacdaa98345818e9beab487e99dde68fe0af5011",
+  "manifest_digest": "sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+  "image_size_bytes": 30067787193,
+  "compressed_manifest_layer_total_bytes": 13092566121,
+  "layer_count": 24,
+  "failed_layer": {
+    "ordinal_one_based": 14,
+    "diff_id": "sha256:cf8d41822f50dc525382df47544f41130e4c37140089a48493c614b25c0392a6",
+    "compressed_digest": "sha256:998aa2e8e19bc07df255f5c375604fd35c75b1ae5a1bd23801ac602ca4f4ad2e",
+    "compressed_size_bytes": 3648983489,
+    "history_size_bytes": 9798162917,
+    "history_operation": "/opt/free-desktop/scripts/install-desktop-extras.sh extras && rm -rf /var/lib/apt/lists/*",
+    "history_created_at": "2026-09-07T20:44:42+08:00",
+    "mapping_evidence": "RootFS ordinal + saved manifest same ordinal + ordered Docker history"
+  },
+  "boundary": "These sizes do not measure ACS image-store free bytes, free inodes, disk blocks, or transient extraction peak."
+}

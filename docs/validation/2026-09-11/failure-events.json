@@ -1,0 +1,49 @@
+{
+  "source": "Live ACS console core/v1 Event YAML, copied via UI; selected fields only",
+  "cluster_id": "ccb819db22409474093464b59a12858ee",
+  "events": [
+    {
+      "pod": "free-desktop-ubuntu-nqk8s",
+      "pod_uid": "a2ecf144-424d-4e3f-88a3-ebebe04594ff",
+      "event_name": "free-desktop-ubuntu-nqk8s.18d4423fd8af3259",
+      "event_uid": "b626c326-09a3-42d3-9b7d-66b01b89eaf2",
+      "time": "2026-09-11T11:56:33Z",
+      "namespace": "default",
+      "reason": "Failed",
+      "type": "Warning",
+      "count": 1,
+      "reporting_component": "kubelet",
+      "reporting_instance": "eci",
+      "image": "agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+      "error": "failed to extract layer sha256:cf8d41822f50dc525382df47544f41130e4c37140089a48493c614b25c0392a6: write /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/166/fs/opt/free-desktop/apps/zotero/libxul.so: no space left on device",
+      "preceding_sandbox_terminating": {
+        "time": "2026-09-11T11:54:49Z",
+        "sandbox_uid": "0591080d-8981-4edd-b0ff-55ec7f5137ec",
+        "count": 2,
+        "message": "Sandbox deletion is in progress from phase Pending"
+      }
+    },
+    {
+      "pod": "free-desktop-ubuntu-jd4xx",
+      "pod_uid": "5f0d1b79-22c0-4d22-a456-53dcb46dc0d4",
+      "event_name": "free-desktop-ubuntu-jd4xx.18d4429b5ab4e0c9",
+      "event_uid": "33b8a374-7ae5-4b89-98ee-7ebf7bb9944e",
+      "time": "2026-09-11T12:03:06Z",
+      "namespace": "default",
+      "reason": "Failed",
+      "type": "Warning",
+      "count": 1,
+      "reporting_component": "kubelet",
+      "reporting_instance": "eci",
+      "image": "agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+      "error": "failed to extract layer sha256:cf8d41822f50dc525382df47544f41130e4c37140089a48493c614b25c0392a6: write /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/166/fs/opt/free-desktop/apps/zotero/libxul.so: no space left on device",
+      "preceding_sandbox_terminating": {
+        "time": "2026-09-11T12:01:29Z",
+        "sandbox_uid": "4c8511c8-8732-4ec0-a221-db9c7984e3fd",
+        "count": 1,
+        "message": "Sandbox deletion is in progress from phase Pending"
+      }
+    }
+  ],
+  "causality_limit": "The original approximately 244-second SDK timeouts and SandboxTerminating events precede the ENOSPC events. ENOSPC is confirmed for the pull/unpack failure, but not proven as the trigger of the earlier client timeout. The new probe also uses SDK2.24 and longer claim waiting, so it is not a strict storage-only causal comparison."
+}

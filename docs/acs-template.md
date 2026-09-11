@@ -6,7 +6,7 @@
 
 配置文件：[free-desktop-ubuntu.yaml](../deploy/acs/free-desktop-ubuntu.yaml)。
 首次创建记录：[template-registration.json](validation/2026-09-08/template-registration.json)。
-模板 UID 为 `a5b37cc8-e9ce-4441-8220-aef8c47f909c`，generation 为 1。
+模板 UID 为 `a5b37cc8-e9ce-4441-8220-aef8c47f909c`，首次创建时 generation 为 1。
 
 ## 运行配置
 
@@ -16,7 +16,7 @@
 | digest | `sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670` |
 | 系统与用户 | Ubuntu 24.04 / amd64，root（UID/GID 0） |
 | CPU / 内存 | 4 核 / 8 GiB |
-| 临时存储申请 | 60 GiB |
+| 临时存储申请 | 256 GiB（`ephemeral-storage: 256Gi`） |
 | `/dev/shm` | 2 GiB 内存卷，占用计入内存额度 |
 | Runtime | 现有 `agent-runtime` 注入 |
 | 预热副本 | 0，通过 SDK 按需冷启动 |
@@ -25,6 +25,22 @@
 启动和就绪探针同时检查桌面健康与 envd 49983 端口。模板引用现有的
 `acr-credential-secret-aggregation`，没有在仓库中保存凭据，也未新建公网 Service。
 不要给 `/root` 挂载空目录，否则会遮蔽镜像内的桌面配置。
+
+2026-09-11 排查镜像解包失败期间，按用户要求将临时存储申请从 `60Gi` 调为
+`256Gi`。该值按 Kubernetes 的 GiB 单位设置；镜像、缓存注解、CPU 和内存保持
+原配置。控制台回读确认 generation / observedGeneration 为 2，当前 revision 为
+`free-desktop-ubuntu-9d8d85d55`。
+
+新实例 `free-desktop-ubuntu-knnt8` 已实际记录 `256Gi`，但 2026-09-11
+20:21:33 CST 仍在 containerd 解压 Zotero `libxul.so` 时报告 `no space left on device`，
+`ContainerHasSufficientDisk=False / ContainerHavePressure`。因此本次扩容未解决
+镜像解包问题。原两次失败和本次探针均为同一 digest、同一层/路径；本次错误发生在
+取消请求之前。平台内部 image store 的实际容量、inode 和配额尚未直接测量。
+本次未改变缓存配置或重建镜像。变更回执见
+[template-expansion.json](validation/2026-09-11/template-expansion.json)，
+复测证据见 [probe-pod-readback.json](validation/2026-09-11/probe-pod-readback.json)。
+已独立确认本次测试 Sandbox/Pod 删除、探针进程退出和路由关闭，
+[cleanup.json](validation/2026-09-11/cleanup.json) 保留清理结果。
 
 ## SDK 调用要点
 
@@ -58,6 +74,9 @@ SDK `commands.run` 的环境与镜像主进程环境是不同的作用域。创�
 
 ## 验证边界
 
+以下运行验收均为 2026-09-08 的原始 `60Gi` 配置记录，不覆盖 2026-09-11 的
+`256Gi` 调整；历史 JSON 证据保持原样。
+
 YAML 解析、现有 CRD 和 runtime 配置审阅、创建 API 校验及创建后回读已通过。
 本次环境没有已配置上下文的 kubectl，未执行独立的 `--dry-run=server`。
 
@@ -73,7 +92,7 @@ LibreOffice 文本→ODT→文本往返及真实窗口、Chrome 本地 HTML 渲�
 [Spyder](validation/2026-09-08/spyder.png)。
 
 已释放精确的测试实例：SDK DELETE 204、后续 GET 404，并在容器终止后通过控制台
-确认关联 Sandbox/Pod 与所有权标签 Pod 查询均为空。模板仍为 generation 1、
+确认关联 Sandbox/Pod 与所有权标签 Pod 查询均为空。当时模板为 generation 1、
 预热副本 0。
 
 最终汇总见 [acceptance.json](validation/2026-09-08/acceptance.json)。
@@ -85,6 +104,8 @@ LibreOffice 文本→ODT→文本往返及真实窗口、Chrome 本地 HTML 渲�
 这不是全软件 GUI 验收，也没有运行 benchmark 或部署 consumer MCP 服务。
 
 ## 官方参考
+
+- [阿里云：增加临时存储空间大小](https://help.aliyun.com/zh/cs/user-guide/increase-temporary-storage-size)
 
 - [阿里云：创建 Agent Sandbox](https://help.aliyun.com/zh/cs/user-guide/create-an-agent-sandbox)
 - [阿里云：Agent Sandbox 自动注入](https://help.aliyun.com/zh/cs/user-guide/configure-automatic-sidecar-injection-for-agent-sandbox)

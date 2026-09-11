@@ -40,8 +40,8 @@ spec:
             requests:
               cpu: "4"
               memory: 8Gi
-              # Image unpacked size is about 28 GiB; allow writable data and logs.
-              ephemeral-storage: 60Gi
+              # Requested capacity; see docs/acs-template.md for the unpack failure investigation.
+              ephemeral-storage: 256Gi
             limits:
               cpu: "4"
               memory: 8Gi
