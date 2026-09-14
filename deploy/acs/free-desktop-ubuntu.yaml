@@ -22,6 +22,8 @@ spec:
         # Use cache during initial expansion of this complete desktop image;
         # true reserves cache for a subsequent in-place image replacement.
         ops.alibabacloud.com/update-with-image-cache: "false"
+        # Match a completed cache for the exact image reference during creation.
+        image.alibabacloud.com/enable-image-cache: "true"
       labels:
         alibabacloud.com/acs: "true"
         alibabacloud.com/compute-class: agent-sandbox
@@ -33,7 +35,9 @@ spec:
         - name: acr-credential-secret-aggregation
       containers:
         - name: sandbox
-          image: agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670
+          # Immutable original r5 tag; cache matching uses this exact reference.
+          # Source digest: sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670.
+          image: agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop:ubuntu24.04-amd64-20260907-7cb72c9-dsw-native-r5
           imagePullPolicy: IfNotPresent
           # Preserve image ENTRYPOINT/CMD: tini -> start-desktop.sh -> supervisor.
           # Image ENV sets root, display and mirrors; SDK command ENV is separate.

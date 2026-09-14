@@ -12,14 +12,16 @@
 
 | 项目 | 配置 |
 | --- | --- |
-| 镜像 | 北京 ACR VPC 地址，固定 manifest digest |
-| digest | `sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670` |
+| 镜像 | 北京 ACR VPC 地址，原始不可变 r5 tag |
+| tag | `ubuntu24.04-amd64-20260907-7cb72c9-dsw-native-r5` |
+| 源 digest | `sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670` |
 | 系统与用户 | Ubuntu 24.04 / amd64，root（UID/GID 0） |
 | CPU / 内存 | 4 核 / 8 GiB |
 | 临时存储申请 | 256 GiB（`ephemeral-storage: 256Gi`） |
 | `/dev/shm` | 2 GiB 内存卷，占用计入内存额度 |
 | Runtime | 现有 `agent-runtime` 注入 |
 | 预热副本 | 0，通过 SDK 按需冷启动 |
+| 镜像缓存 | `enable-image-cache: "true"`，按完整镜像引用自动匹配 |
 | 缓存使用时机 | `update-with-image-cache: "false"`，初次扩容使用缓存，后续原地换镜像不使用 |
 | 桌面 | 保留镜像 ENTRYPOINT/CMD，启动 XFCE/noVNC |
 
@@ -45,7 +47,7 @@
 
 随后只将 `ops.alibabacloud.com/update-with-image-cache` 从 `"true"` 改为
 `"false"`，保留同一 digest、256Gi、CPU/内存、Runtime、启动命令和探针。
-当前控制台回读 generation / observedGeneration 为 3，resourceVersion 为
+该次控制台回读 generation / observedGeneration 为 3，resourceVersion 为
 `14839783`，revision 为 `free-desktop-ubuntu-6877b5d7c4`。
 按官方定义，`true` 用于原地更新镜像时使用缓存，初次扩容不使用；`false` 则在
 初次扩容时使用缓存。当前模板直接启动完整桌面镜像，因此采用 `false`。
@@ -91,8 +93,37 @@ imageID、256Gi、root、Ready 和健康检查通过。该快速成功不构成�
 
 消费者当前使用的 E2B 2.46.0 超出 ACS 官方文档给出的 `<2.25.0` 支持范围，
 其传输层 read/write 预算与约 240 秒中止吻合。这是独立的兼容性与等待配置问题，
-不能解释平台侧 ENOSPC。消费者适配尚未执行，模板及镜像也未改变。
+不能解释平台侧 ENOSPC。该轮排查未执行消费者适配，也未改变模板及镜像。
 进一步定位需要平台侧关联上述失败实例与成功实例的存储挂载和缓存准备路径。
+
+## 2026-09-14 显式缓存与加速制品试验
+
+随后为原始不可变 r5 tag 制作北京镜像缓存
+`imc-2ze6ztr3xo9dpjfleuqm`，完成后大小为 31GiB。临时模板保留
+256Gi、root、4 CPU / 8Gi、2Gi shm 和缓存时机 `false`，仅改用该原始 tag
+并显式开启 `image.alibabacloud.com/enable-image-cache: "true"`。
+
+单次实例 `fd-accel-20260914-5j28z` 的创建 API 在 26.399 秒返回 HTTP 201。
+Pod 为 Ready、重启 0，`matched-image-caches` 明确报告上述缓存 ID 和
+`size: 31`；实际 imageID 为原始 `fefe…`，root UID 0 与桌面健康检查通过。
+这是一次实际缓存命中与启动成功证据，不代表 ENOSPC 根因已修复或重复可靠性
+已经验收；31GiB 是本次缓存报告的大小，不是失败解包路径容量的实测值。
+
+另一次直接引用 `_containerd_accelerated` 制品 `sha256:47e6adceb90dfb77c7ff9df9a0ebfadedeb08eb016e6f59d33efcd932d67a00e`
+的独立实例于 16:15:18 CST 在解包时报告 `archive/tar: invalid tar header`，
+随后已清理。这与此前 ENOSPC 是不同错误，不能仅据此区分运行时格式支持问题
+与制品问题，也不能证明原始 tag 的 Referrers 模式失败。本次缓存成功同样不能
+证明 OverlayBD 已起效；尚无实际 OverlayBD 路径证据。
+
+仓库与正式云模板均已采用上述缓存配置与原始 tag，源 digest 保留在 YAML
+注释中，其余配置不变。正式模板重新打开 YAML 后独立回读确认：UID 仍为
+`a5b37cc8-e9ce-4441-8220-aef8c47f909c`，generation / observedGeneration
+均为 4，resourceVersion 为 `17241442`，revision 为
+`free-desktop-ubuntu-86b4fdf579`；原始 r5 tag、缓存开关 `true`、缓存时机
+`false`、root、256Gi 和零副本均符合预期。26.399 秒的运行结果来自同配置的
+临时模板实例，没有额外创建正式模板实例。缓存试验已完成 SDK DELETE 204
+及两次 GET 404；两次试验的 Pod、Sandbox 与两份临时模板均已通过控制台按
+完整名称查询确认不存在。保留已就绪缓存和正式模板，其余业务实例未改动。
 
 ## SDK 调用要点
 
@@ -127,8 +158,8 @@ SDK `commands.run` 的环境与镜像主进程环境是不同的作用域。创�
 ## 验证边界
 
 以下详细软件工作流验收为 2026-09-08 的原始 `60Gi` 配置记录；2026-09-11 的
-`256Gi` / 缓存时机调整仅完成上文的一次启动、身份与健康检查对照，没有重新执行
-以下全部软件工作流。历史 JSON 证据保持原样。
+`256Gi` / 缓存时机调整和 2026-09-14 显式缓存试验只覆盖上文的启动、身份与
+健康检查，没有重新执行以下全部软件工作流。历史 JSON 证据保持原样。
 
 YAML 解析、现有 CRD 和 runtime 配置审阅、创建 API 校验及创建后回读已通过。
 本次环境没有已配置上下文的 kubectl，未执行独立的 `--dry-run=server`。
@@ -162,6 +193,7 @@ LibreOffice 文本→ODT→文本往返及真实窗口、Chrome 本地 HTML 渲�
 
 - [阿里云：创建 Agent Sandbox](https://help.aliyun.com/zh/cs/user-guide/create-an-agent-sandbox)
 - [阿里云：使用镜像缓存加速 ACS Pod 启动](https://help.aliyun.com/zh/cs/user-guide/accelerate-acs-pod-startup-using-image-caching)
+- [阿里云：ACS 按需加载镜像](https://help.aliyun.com/zh/cs/user-guide/load-resources-of-a-container-image-on-demand)
 - [阿里云：Agent Sandbox 自动注入](https://help.aliyun.com/zh/cs/user-guide/configure-automatic-sidecar-injection-for-agent-sandbox)
 - [OpenKruise：Claim 环境变量](https://openkruise.io/kruiseagents/user-manuals/sandbox-claim#environment-variables)
 - [阿里云：修改 Pod 的共享内存大小](https://help.aliyun.com/zh/cs/user-guide/mount-an-emptydir-volume-to-modify-the-shm-size-of-a-pod)
