@@ -66,6 +66,34 @@ SDK 实测 UID/GID 0、桌面健康检查退出码 0，并完成 DELETE 204 / �
 镜像缓存，也不能声称 ACS 内部 ENOSPC 根因已查明。容器内可见根文件系统的
 可用空间和 inode 仅描述容器文件系统，不代表先前 containerd 解包路径的容量。
 
+## 2026-09-14 创建失败复发
+
+**256Gi 与缓存时机 `false` 尚未消除镜像解包失败。** 当日控制台回读确认模板仍为
+generation 3、resourceVersion `14839783`、原 digest，未发生配置漂移。
+12:28:05 CST，`free-desktop-ubuntu-9vr5b` 再次在解包层
+`sha256:cf8d41822f50dc525382df47544f41130e4c37140089a48493c614b25c0392a6` 的
+Zotero `libxul.so` 时报告 `no space left on device`。见
+[原始错误与时间线](validation/2026-09-14/recurrence-event.json)和
+[当前模板回读](validation/2026-09-14/template-readback.json)。
+
+同时间段三次消费者申请约 243 秒后超时，未获得 Sandbox ID。上述 ENOSPC 事件
+发生在 Sandbox 从 Pending 进入终止状态之后，不能据此断言它触发了更早的超时。
+失败 Pod 已删除，尚未取得每个业务任务到 Pod 的完整所有权映射，也未直接测得
+失败时 containerd 解包路径的容量、inode 或配额。
+
+本次独立实例 `default--free-desktop-ubuntu-n8kjs` 16.422 秒分配成功；实际 Pod
+imageID、256Gi、root、Ready 和健康检查通过。该快速成功不构成故障修复或
+延长超时的有效性验收。SDK 释放后，12:47–12:49 CST 已通过集群控制台独立确认
+精确 Pod / Sandbox 均不存在，进程退出、路由关闭。见
+[成功 Pod 回读](validation/2026-09-14/diagnostic-pod-readback.json)和
+[最终清理回执](validation/2026-09-14/cleanup.json)；前者保留释放前记录，
+其中待清理字段由后者补齐。其他业务实例未改动。
+
+消费者当前使用的 E2B 2.46.0 超出 ACS 官方文档给出的 `<2.25.0` 支持范围，
+其传输层 read/write 预算与约 240 秒中止吻合。这是独立的兼容性与等待配置问题，
+不能解释平台侧 ENOSPC。消费者适配尚未执行，模板及镜像也未改变。
+进一步定位需要平台侧关联上述失败实例与成功实例的存储挂载和缓存准备路径。
+
 ## SDK 调用要点
 
 沿用已配置的 ACS E2B API 地址、CA、认证及网络路由，将 template 参数设为

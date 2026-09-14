@@ -1,0 +1,23 @@
+{
+  "run_id": "fd-recur-20260914-ead9dfd97cfd",
+  "sandbox_id": "default--free-desktop-ubuntu-n8kjs",
+  "pod_uid": "0510ad64-19a3-4f98-9588-99006265947f",
+  "sdk_delete_status": 204,
+  "sdk_exact_get_statuses": [404, 404],
+  "independent_check": {
+    "source": "ACS console resource browser; refreshed Pod list and separately loaded Sandbox list, then applied exact-name search",
+    "checked_utc_window": "2026-09-14T04:47:00Z/2026-09-14T04:49:00Z",
+    "cluster_id": "ccb819db22409474093464b59a12858ee",
+    "namespace_scope": "all namespaces",
+    "name_filter": "free-desktop-ubuntu-n8kjs",
+    "pod_results": 0,
+    "sandbox_results": 0,
+    "visible_result": "没有数据"
+  },
+  "remote_process_absent": true,
+  "route_closed": true,
+  "template_modified": false,
+  "image_modified": false,
+  "shared_consumer_modified": false,
+  "scope": "Only this investigation's one owned diagnostic allocation is claimed cleaned. Unrelated active sandboxes were preserved. Original runtime report remains unchanged."
+}

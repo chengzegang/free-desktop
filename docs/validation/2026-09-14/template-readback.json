@@ -1,0 +1,17 @@
+{
+  "source": "fresh ACS console SandboxSet YAML readback",
+  "observed_utc_minute": "2026-09-14T04:40Z",
+  "name": "free-desktop-ubuntu",
+  "namespace": "default",
+  "uid": "a5b37cc8-e9ce-4441-8220-aef8c47f909c",
+  "generation": 3,
+  "observed_generation": 3,
+  "resource_version": "14839783",
+  "revision": "free-desktop-ubuntu-6877b5d7c4",
+  "image": "agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670",
+  "update_with_image_cache": "false",
+  "ephemeral_storage": "256Gi",
+  "replicas": 0,
+  "available_replicas": 0,
+  "changed_by_this_investigation": false
+}

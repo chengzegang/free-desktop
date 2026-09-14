@@ -1,0 +1,48 @@
+{
+  "observed_date": "2026-09-14",
+  "cluster_id": "ccb819db22409474093464b59a12858ee",
+  "namespace": "default",
+  "source": "ACS console core/v1 Event YAML",
+  "event": {
+    "name": "free-desktop-ubuntu-9vr5b.18d5158464a4106e",
+    "uid": "e0caf480-43d0-48fe-9340-57f3686de8af",
+    "resource_version": "17089788",
+    "first_timestamp": "2026-09-14T04:28:05Z",
+    "last_timestamp": "2026-09-14T04:28:05Z",
+    "reason": "Failed",
+    "type": "Warning",
+    "reporting_component": "kubelet",
+    "reporting_instance": "eci",
+    "message": "Failed to pull image \"agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670\": failed to pull and unpack image \"agent-rl-acr-registry-vpc.cn-beijing.cr.aliyuncs.com/computer-use-agent/free-desktop@sha256:fefe9543bfe05037a5fe0e2f9cf6ed9256c1e94b45ffed96cfff4340a93e2670\": failed to extract layer sha256:cf8d41822f50dc525382df47544f41130e4c37140089a48493c614b25c0392a6: write /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/166/fs/opt/free-desktop/apps/zotero/libxul.so: no space left on device"
+  },
+  "pod": {
+    "name": "free-desktop-ubuntu-9vr5b",
+    "uid": "c50a63b9-1ea2-4f37-a620-c78cc3f75f62",
+    "event_reference_resource_version": "17086331"
+  },
+  "sandbox": {
+    "uid": "d3e91e98-890b-482f-b7d5-7016c8e99d24",
+    "termination_event": "free-desktop-ubuntu-9vr5b.18d5156de257867b",
+    "termination_timestamp": "2026-09-14T04:26:28Z",
+    "message": "Sandbox deletion is in progress from phase Pending"
+  },
+  "timeline": [
+    {
+      "utc": "2026-09-14T04:22:28Z",
+      "action": "SandboxPending and Pod scheduled"
+    },
+    {
+      "utc": "2026-09-14T04:22:44Z",
+      "action": "Pulling2 images; only agent-runtime success observed (852ms)"
+    },
+    {
+      "utc": "2026-09-14T04:26:28Z",
+      "action": "SandboxTerminating from Pending; client timeout near this time"
+    },
+    {
+      "utc": "2026-09-14T04:28:05Z",
+      "action": "Desktop image extraction ENOSPC and ErrImagePull"
+    }
+  ],
+  "causal_boundary": "ENOSPC confirms underlying extraction failure, but occurred after client timeout/termination. It is not proven to have triggered the earlier timeout. This Pod is time-correlated to the three pilot attempts; exact app-to-Pod ownership mapping is unavailable because the failed Pod was already gone."
+}
